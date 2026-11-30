@@ -4,6 +4,7 @@ cargo-clean-recursive
 cargo-edit
 cargo-generate
 cargo-make
+cargo-public-api
 cargo-watch
 create-tauri-app
 flamegraph
