@@ -68,6 +68,7 @@ dpkg
 dracut-config-rescue
 dracut-live
 dragon
+dtc
 efibootmgr
 elisa-player
 eog
@@ -99,6 +100,7 @@ gnupg2-wks
 godot
 golang
 google-noto-sans-cjk-fonts
+gperf
 grub2-efi-ia32-cdboot
 grub2-efi-x64-cdboot
 grub2-pc
@@ -267,7 +269,7 @@ postgresql-server
 prefixdevname
 psacct
 pulseaudio-libs-devel
-python3.12
+python3.12-devel
 python3-devel
 python3-notebook
 python3-scrapy
