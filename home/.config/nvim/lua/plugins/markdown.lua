@@ -18,11 +18,12 @@ return {
         },
     },
 
-    -- images dans le terminal. Chargé avec un fichier markdown, ou par le require("image") de
-    -- l'aperçu des vidéos (configs/video_preview.lua)
+    -- images dans le terminal. Chargé avec un fichier markdown, à l'ouverture d'une image, ou
+    -- par le require("image") de l'aperçu des vidéos (configs/video_preview.lua)
     {
         "3rd/image.nvim",
         ft = { "markdown", "vimwiki", "mdx" },
+        event = { "BufReadPre *.png,*.jpg,*.jpeg,*.gif,*.webp,*.avif" },
         opts = {
             integrations = {
                 markdown = {

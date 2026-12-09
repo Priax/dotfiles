@@ -6,7 +6,6 @@ local M = {}
 local health = vim.health
 local is_mac = vim.fn.has "mac" == 1
 
--- { exécutables (un seul suffit), à quoi il sert, true si son absence est une erreur }
 local tools = {
     { { "git" }, "lazy.nvim, Mason", true },
     { { "curl" }, "Mason, nvim-treesitter, image.nvim", true },
@@ -82,7 +81,10 @@ local function check_parsers()
     if #missing == 0 then
         health.ok(("les %d parsers sont installés"):format(#wanted))
     else
-        health.error("manquants: " .. table.concat(missing, ", "), "relancer nvim (installés au démarrage) ou :TSUpdate")
+        health.error(
+            "manquants: " .. table.concat(missing, ", "),
+            "relancer nvim (installés au démarrage) ou :TSUpdate"
+        )
     end
 end
 

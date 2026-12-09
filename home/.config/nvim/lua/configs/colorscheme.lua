@@ -12,7 +12,6 @@ function M.load()
     if ok and (lines[2] == "dark" or lines[2] == "light") then
         vim.o.background = lines[2]
     end
-    -- thème désinstallé ou cassé
     if not pcall(vim.cmd.colorscheme, name) then
         vim.o.background = "dark"
         vim.cmd.colorscheme(default)
@@ -23,7 +22,6 @@ function M.setup()
     vim.api.nvim_create_autocmd("ColorScheme", {
         group = vim.api.nvim_create_augroup("UserColorschemePersist", { clear = true }),
         callback = function(args)
-            -- le nom passé à :colorscheme (g:colors_name peut être différent)
             pcall(vim.fn.writefile, { args.match, vim.o.background }, file)
         end,
     })

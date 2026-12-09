@@ -67,7 +67,7 @@
   "nvim-ts-autotag": { "branch": "main", "commit": "d7220b55e16ed3c04e88086256def5d282429493" },
   "nvim-tundra": { "branch": "main", "commit": "374ec2e2075ebe699a20d29e0c141cf5113adf0c" },
   "oceanic-next": { "branch": "master", "commit": "09833f72d5ba23de2e8bcae18f479f326f5f677a" },
-  "onedark.nvim": { "branch": "master", "commit": "bc9c9bdc12702dc85e12b8d1475d0099488ef470" },
+  "onedark.nvim": { "branch": "master", "commit": "eefd080002ca7371562322ac0b5387afab39f0ef" },
   "onenord.nvim": { "branch": "main", "commit": "5240bfb79bcab7e03508626c5283cfc417b79169" },
   "oxocarbon.nvim": { "branch": "main", "commit": "cd6523a0836d6e8ee823d343149fd06c7b71fdde" },
   "penumbra.nvim": { "branch": "main", "commit": "11cd9994a42fd4d079793727ff11f6e19ef18942" },

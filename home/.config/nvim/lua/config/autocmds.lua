@@ -4,8 +4,6 @@
 local autocmd = vim.api.nvim_create_autocmd
 local augroup = vim.api.nvim_create_augroup
 
--- LazyVim active wrap et spell (en anglais) dans les fichiers texte. On garde seulement wrap,
--- en réutilisant le nom de son groupe pour remplacer son autocmd.
 autocmd("FileType", {
     group = augroup("lazyvim_wrap_spell", { clear = true }),
     pattern = { "text", "plaintex", "typst", "gitcommit", "markdown", "mdx" },
@@ -23,8 +21,6 @@ autocmd("FileType", {
     end,
 })
 
--- Markdown et MDX: ' ne se ferme pas tout seul, à cause des apostrophes du français.
--- Un mapping local au buffer passe avant celui de mini.pairs.
 autocmd("FileType", {
     group = augroup("UserNoQuotePair", { clear = true }),
     pattern = { "mdx", "markdown" },
@@ -33,7 +29,6 @@ autocmd("FileType", {
     end,
 })
 
--- MDX: props proposées en texte fantôme et balises fermées automatiquement
 autocmd("FileType", {
     group = augroup("UserMdx", { clear = true }),
     pattern = "mdx",
@@ -43,8 +38,6 @@ autocmd("FileType", {
     end,
 })
 
--- Les fenêtres flottantes de nvim-dap (<leader>dw…) prennent le focus et rien ne les ferme.
--- Ici, q et <Esc> les ferment, et elles se ferment aussi quand on en sort.
 autocmd("FileType", {
     group = augroup("DapFloat", { clear = true }),
     pattern = "dap-float",

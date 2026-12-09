@@ -7,8 +7,6 @@ local map = vim.keymap.set
 map("n", ";", ":", { desc = "Mode commande" })
 
 map("n", "<leader>o", function()
-    -- dans l'explorateur, on prend le fichier sélectionné. Dans un picker ou un terminal, le
-    -- nom du buffer n'est pas un fichier.
     local file = vim.fn.expand "%:p"
     if vim.bo.filetype == "snacks_picker_list" then
         local explorer = Snacks.picker.get({ source = "explorer" })[1]
@@ -25,9 +23,6 @@ map("n", "<leader>o", function()
     end
 end, { desc = "Ouvrir le fichier avec l'application système" })
 
--- Terminaux. Le <C-/> de LazyVim ne marche pas en AZERTY, où / se tape avec Maj. On reprend
--- les touches de NvChad, qui cachent aussi le terminal quand on est dedans (plugins/ui.lua).
--- Le terminal 1 est le même que celui de <C-/> et <leader>ft.
 for key, term in pairs {
     ["<A-h>"] = { count = 1, position = "bottom", desc = "Terminal en bas" },
     ["<A-v>"] = { count = 2, position = "right", desc = "Terminal à droite" },

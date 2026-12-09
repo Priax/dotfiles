@@ -57,7 +57,6 @@ function M.install_all(on_done, on_start)
                     finish()
                 end
                 if pkg:is_installing() then
-                    -- LazyVim l'a déjà lancée, on attend la fin
                     pkg:once("install:success", function()
                         done(true)
                     end)
