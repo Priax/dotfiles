@@ -238,6 +238,7 @@ perf
 perl-Time-Piece
 pgadmin4
 pgadmin4-fedora-repo
+phonon-qt6-backend-vlc
 picocom
 pinfo
 pipewire-codec-aptx
