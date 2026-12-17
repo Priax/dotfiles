@@ -340,6 +340,7 @@ toolbox
 traceroute
 tree
 usb_modeswitch
+uv
 valgrind
 valgrind-gdb
 valgrind-scripts
