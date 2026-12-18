@@ -49,7 +49,6 @@ default-fonts-cjk-sans
 default-fonts-cjk-serif
 default-fonts-core-emoji
 default-fonts-core-math
-default-fonts-core-mono
 default-fonts-core-serif
 default-fonts-other-mono
 default-fonts-other-sans
@@ -80,12 +79,12 @@ fedora-bookmarks
 ffmpeg-devel
 filelight
 filezilla
+firefox
 firewall-config
 fish
 fontforge
 fpaste
 fprintd-pam
-gdk-pixbuf2-modules-extra
 gfs2-utils
 gh
 gimp
@@ -182,7 +181,6 @@ ladybird
 libappindicator-gtk3-devel
 libconfig-devel
 libertas-firmware
-libgit2_1.8
 libheif-freeworld
 libpcap-devel
 libreoffice-calc
@@ -236,8 +234,6 @@ patchelf
 pdfpc
 perf
 perl-Time-Piece
-pgadmin4
-pgadmin4-fedora-repo
 phonon-qt6-backend-vlc
 picocom
 pinfo
@@ -254,7 +250,6 @@ plasma-nm-openconnect
 plasma-nm-openswan
 plasma-nm-openvpn
 plasma-nm-pptp
-plasma-nm-vpnc
 plasma-print-manager
 plasma-setup
 plasma-smart-video-wallpaper-reborn
@@ -303,6 +298,7 @@ skanpage
 smatch
 sos
 sparse
+sparse-test-inspect
 spectacle
 spice-vdagent
 spice-webdavd
@@ -349,7 +345,6 @@ valkey-rdma
 vamp-rubberband-plugins
 vesktop
 vim-minimal
-VirtualBox-7.1
 virtualbox-guest-additions
 vlc
 vlc-plugin-gstreamer
@@ -361,5 +356,4 @@ winetricks
 wireshark
 wkhtmltopdf
 words
-xxd
 zram-generator-defaults

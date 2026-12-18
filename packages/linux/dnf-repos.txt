@@ -3,7 +3,6 @@ fedora
 fedora-cisco-openh264
 gh-cli
 ladybird
-pgAdmin4
 rpmfusion-free
 rpmfusion-free-updates
 rpmfusion-nonfree
