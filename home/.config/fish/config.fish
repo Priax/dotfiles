@@ -16,6 +16,17 @@ end
 fish_add_path -g ~/.local/bin ~/bin $BUN_INSTALL/bin ~/.ghcup/bin ~/.deno/bin ~/.cargo/bin
 fish_add_path -g -a $GOPATH/bin ~/.cabal/bin
 
+# Android en ligne de commande, sans Android Studio (Linux)
+if test -d ~/Android/Sdk
+    set -gx ANDROID_HOME ~/Android/Sdk
+    # React Native compile avec un JDK 17.
+    set -gx JAVA_HOME ~/.local/share/jdk/jdk-17.0.21.1+2
+    # scrcpy prend l'adb du SDK, sinon les deux versions se coupent mutuellement.
+    set -gx ADB $ANDROID_HOME/platform-tools/adb
+    fish_add_path -g $JAVA_HOME/bin
+    fish_add_path -g -a $ANDROID_HOME/cmdline-tools/latest/bin $ANDROID_HOME/platform-tools $ANDROID_HOME/emulator
+end
+
 if status is-interactive
     # fnm: change de version de Node selon le .nvmrc du dossier (--use-on-cd)
     if type -q fnm
