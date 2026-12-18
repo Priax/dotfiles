@@ -339,6 +339,7 @@ toolbox
 traceroute
 tree
 usb_modeswitch
+usermode
 uv
 valgrind
 valgrind-gdb
