@@ -22,6 +22,7 @@
 # À chaque lancement, fl remet en place: l'entrée de menu « FL Studio » (qui passe par fl), les
 # faux ports MIDI PipeWire désactivés et le micro du PC comme entrée de FL
 # `fl install` ne refait que l'entrée de menu, et ajoute les polices Microsoft si elles manquent.
+# Après une nouvelle année de FL (2026 -> 2027), `fl install` propose de désinstaller les anciennes.
 
 set -uo pipefail
 
@@ -387,6 +388,28 @@ cmd_install() {
 
     sync_desktop
     info "Entrée de menu « FL Studio » à jour (passe par fl)"
+
+    remove_old_versions
+}
+
+remove_old_versions() {
+    local base="$WINEPREFIX/drive_c/Program Files/Image-Line"
+    local -a dirs=()
+    local d answer
+
+    for d in "$base"/FL\ Studio\ [0-9]*; do
+        [[ -f "$d/uninstall.exe" ]] && dirs+=("$d")
+    done
+    [[ ${#dirs[@]} -gt 1 ]] || return 0
+
+    mapfile -t dirs < <(printf '%s\n' "${dirs[@]}" | sort -V)
+
+    [[ -f "${dirs[-1]}/FL64.exe" ]] || return 0
+
+    for d in "${dirs[@]:0:${#dirs[@]}-1}"; do
+        read -rp "Désinstaller l'ancienne version ${d##*/} ? [O/n] " answer
+        [[ ${answer,,} == n* ]] || cmd_uninstall "${d##*/FL Studio }"
+    done
 }
 
 cmd_uninstall() {

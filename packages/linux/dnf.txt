@@ -1,6 +1,7 @@
 aajohan-comfortaa-fonts
 abrt-cli
 abrt-desktop
+akmod-VirtualBox
 alsa-lib-devel
 alsa-sof-firmware
 alsa-utils
@@ -88,6 +89,7 @@ fprintd-pam
 gfs2-utils
 gh
 gimp
+git-filter-repo
 gitleaks
 glfw-devel
 glm-devel
@@ -163,6 +165,7 @@ kio-gdrive
 kjournald
 kmahjongg
 kmines
+kmod-VirtualBox-7.3.9-300.fc45.x86_64
 kmouth
 kolourpaint
 kpat
@@ -234,6 +237,7 @@ patchelf
 pdfpc
 perf
 perl-Time-Piece
+pgadmin4-qt
 phonon-qt6-backend-vlc
 picocom
 pinfo
@@ -330,7 +334,6 @@ texlive-mendex-doc
 texlive-psutils
 texlive-scheme-medium
 thermald
-time
 timidity++
 toolbox
 traceroute
@@ -345,6 +348,7 @@ valkey-rdma
 vamp-rubberband-plugins
 vesktop
 vim-minimal
+VirtualBox
 virtualbox-guest-additions
 vlc
 vlc-plugin-gstreamer
