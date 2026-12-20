@@ -235,7 +235,7 @@ apply_one() {
     parent_missing "$sys" && return
 
     if sys_exists "${sys%/}"; then
-        differs "$sys" "$repo" || return
+        differs "$sys" "$repo" || return 0
         backup_one "$sys"
     fi
 

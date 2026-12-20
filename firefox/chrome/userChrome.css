@@ -1,9 +1,7 @@
-/* Largeur réservée aux boutons de fenêtre (réduire, agrandir, fermer) à droite de la barre */
 :root {
   --window-buttons-width: 130px;
 }
 
-/* macOS: boutons de fenêtre (ronds rouge, orange, vert) à gauche, et moins larges */
 @media (-moz-platform: macos) {
   :root {
     --window-buttons-width: 80px;
@@ -14,7 +12,6 @@
     padding-left: var(--window-buttons-width) !important;
   }
 
-  /* Largeur fixée: à gauche, la barre s'étirait sur toute la fenêtre et recouvrait les boutons */
   #TabsToolbar {
     right: auto !important;
     left: 0 !important;
@@ -29,8 +26,6 @@
   right: 0;
   z-index: 10 !important;
   border-bottom: none !important;
-  /* Thème: la barre étant en position fixed, l'image du thème (posée sur body)
-     reste cachée derrière le contenu, on la remet sur la barre elle-même */
   background-color: var(--toolbox-background-color) !important;
   background-image: var(--toolbox-background-image) !important;
   background-repeat: var(--toolbox-background-repeat) !important;
@@ -54,7 +49,6 @@
   padding-right: var(--window-buttons-width) !important;
   border-top: none !important;
   box-shadow: none !important;
-  /* La couleur opaque de la barre d'outils du thème recouvre l'image, on la laisse transparaître */
   background: transparent !important;
   -moz-window-dragging: drag !important;
 }
@@ -101,7 +95,7 @@
   display: none !important;
 }
 
-#urlbar-background {
+#urlbar .urlbar-background {
   border-radius: 999px !important;
 }
 
@@ -113,7 +107,7 @@
 #tabbrowser-tabbox {
   margin: 6px !important;
   border-radius: 8px !important;
-  overflow: hidden !important;
+  overflow: clip !important;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35) !important;
 }
 
@@ -122,16 +116,12 @@ panel {
   --panel-border-radius: 10px !important;
 }
 
-/* Plein écran (vidéo YouTube, etc. et F11): pas de marge ni d'arrondi autour du contenu */
 :root:is([inDOMFullscreen], [inFullscreen]) #tabbrowser-tabbox {
   margin: 0 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
 }
 
-/* macOS: les ronds rouge, orange, vert sont dessinés par macOS, pas par Firefox. Au survol, Firefox
-   croit que la souris a quitté la barre et la cache. Délai avant de la cacher, le temps de cliquer.
-   (En fin de fichier pour passer après la transition de #navigator-toolbox plus haut.) */
 @media (-moz-platform: macos) {
   #navigator-toolbox {
     transition:
