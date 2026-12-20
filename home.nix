@@ -29,6 +29,9 @@ in
       nil
       nixfmt
       statix
+      lazygit
+      ripgrep
+      fd
     ];
     file = {
       ".clang-format".source = ./home/.clang-format;

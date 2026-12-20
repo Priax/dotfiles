@@ -71,7 +71,6 @@ upgrade_system() {
         fi
 
         upgrade_kitty
-        install_lazygit
     fi
 
     install_nerd_font

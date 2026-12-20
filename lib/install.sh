@@ -223,53 +223,6 @@ install_nerd_font() {
     rm -rf "$tmp"
 }
 
-lazygit_arch() {
-    case "$(uname -m)" in
-    x86_64) echo x86_64 ;;
-    aarch64) echo arm64 ;;
-    *) return 1 ;;
-    esac
-}
-
-install_lazygit() {
-    [[ $OS == linux ]] || return 0
-
-    local bin="$HOME/.local/bin/lazygit"
-    local latest current
-    latest="$(github_latest jesseduffield/lazygit)"
-    current="$("$bin" --version 2>/dev/null | sed -n 's/.*, version=\([^,]*\),.*/\1/p' || true)"
-
-    if [[ -z $latest ]]; then
-        [[ -x $bin ]] && return 0
-        fail "  dernière version de lazygit introuvable (hors ligne ?)"
-        return 0
-    fi
-    [[ v$current == "$latest" ]] && return 0
-
-    local arch
-    if ! arch="$(lazygit_arch)"; then
-        fail "  lazygit: pas de binaire prévu pour $(uname -m)"
-        return 0
-    fi
-
-    info "lazygit: ${current:-absent} → ${latest#v}..."
-
-    local file="lazygit_${latest#v}_linux_$arch.tar.gz"
-    local url="https://github.com/jesseduffield/lazygit/releases/download/$latest"
-    local tmp
-    tmp="$(mktemp -d)"
-
-    if download_verified "$tmp" "$url" "$file" checksums.txt &&
-        tar -xzf "$tmp/$file" -C "$tmp" lazygit; then
-        mkdir -p "$(dirname "$bin")"
-        install -m 755 "$tmp/lazygit" "$bin"
-    else
-        fail "  échec de l'installation de lazygit"
-    fi
-
-    rm -rf "$tmp"
-}
-
 install_base() {
     info "Installation des dépendances de base..."
 
@@ -291,9 +244,10 @@ install_base() {
 # À garder en phase avec lua/configs/health.lua (:checkhealth configs).
 #   go, npm, python3       paquets Mason
 #   tree-sitter, gcc       parsers de nvim-treesitter
+#   magick, ffmpeg         image.nvim, aperçu des vidéos
+# via home-manager (nix) :
 #   rg, fd                 picker et explorateur de Snacks
 #   lazygit                <leader>gg
-#   magick, ffmpeg         image.nvim, aperçu des vidéos
 install_nvim_deps() {
     info "Dépendances de la config nvim..."
 
@@ -304,11 +258,9 @@ install_nvim_deps() {
 
     local deps=(
         golang /usr/bin/npm /usr/bin/python3 /usr/bin/tree-sitter gcc make unzip
-        /usr/bin/rg /usr/bin/fd /usr/bin/magick /usr/bin/ffmpeg /usr/bin/ffprobe /usr/bin/wl-copy
+        /usr/bin/magick /usr/bin/ffmpeg /usr/bin/ffprobe /usr/bin/wl-copy
     )
     sudo dnf install -y "${deps[@]}"
-
-    install_lazygit
 }
 
 # Télécommande XP-Pen ACK05 (tablette Deco Pro XLW). Le correctif HID-BPF de Fedora

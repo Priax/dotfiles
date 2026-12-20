@@ -32,7 +32,7 @@ dot tablette   # Linux: correctif de la télécommande XP-Pen, à relancer aprè
 modifié sur la machine: il faut d'abord le pousser avec `dot push`. Ensuite il installe les plugins
 nvim aux versions de `lazy-lock.json`, et les parsers et paquets Mason qui manquent.
 
-`dot upgrade` met à jour les paquets système (dnf et flatpak, ou brew), kitty, lazygit et
+`dot upgrade` met à jour les paquets système (dnf et flatpak, ou brew), kitty et
 JetBrainsMono Nerd Font, Rust et les outils cargo, Haskell (versions recommandées par ghcup), Node (dernière LTS
 via fnm), les paquets npm globaux, Deno, et dans nvim les plugins, parsers et paquets Mason. Si
 `lazy-lock.json` a changé, il faut ensuite faire `dot push`.
@@ -73,9 +73,8 @@ curl -fsSL https://raw.githubusercontent.com/Priax/dotfiles/main/bootstrap.sh | 
 Même commande sur Fedora et macOS (sur Mac, Homebrew est installé d'abord). Le script installe:
 
 - git, rsync, gitleaks, shellcheck, fish, nvim, kitty et JetBrainsMono Nerd Font;
-- ce dont la config nvim a besoin (go, npm, tree-sitter, ripgrep, fd, lazygit, ImageMagick,
+- ce dont la config nvim a besoin (go, npm, tree-sitter, ripgrep, ImageMagick,
   ffmpeg…);
-- lazygit, depuis sa release GitHub (absent des dépôts Fedora);
 - par leur script officiel: Rust (les toolchains de `rustup.txt`), Haskell via ghcup (+ cabal-fmt
   si on veut), fnm et la dernière LTS de Node, Deno, et kitty sur Linux;
 - les paquets npm globaux de `npm-global.txt`, dans `~/.local` (sans sudo, voir
