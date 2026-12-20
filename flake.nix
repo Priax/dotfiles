@@ -37,7 +37,10 @@
           system = "x86_64-linux";
           username = "priax";
           homeDirectory = "/home/priax";
-          extraModules = [ ./nix/scripts.nix ];
+          extraModules = [
+            ./nix/scripts.nix
+            ./nix/fcitx.nix
+          ];
           genericLinux = true;
         };
         "priax@sylvestre" = mkHome {
@@ -45,6 +48,9 @@
           username = "priax";
           homeDirectory = "/Users/priax";
         };
+      };
+      nixosConfigurations.faith = nixpkgs.lib.nixosSystem {
+        modules = [ ./nixos/faith/configuration.nix ];
       };
     };
 }

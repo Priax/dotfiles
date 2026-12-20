@@ -16,10 +16,10 @@ id_*
 
 home/.ssh/
 home/.aws/
-# polices: seules celles du manifest (la Nerd Font, 220 Mo, est téléchargée par dot)
 home/.local/share/fonts/*
 !home/.local/share/fonts/Daydream.ttf
 !home/.local/share/fonts/TexMaths-*.ttf
 
-# nix build
 result
+
+*.qcow2
