@@ -337,6 +337,7 @@ cmd_pull() {
 
 cmd_after_pull() {
     cmd_apply
+    hm_switch
     install_nerd_font
 
     info "nvim (plugins, parsers et paquets Mason manquants)..."

@@ -353,24 +353,33 @@ install_nix() {
     sudo systemctl enable --now nix-daemon.socket
 }
 
+hm_switch() {
+    local nix
+    nix="$(nix_bin)" || return 0
+
+    info "home-manager switch..."
+    if have home-manager; then
+        home-manager switch --flake "$REPO_DIR" "$@"
+    else
+        "$nix" --extra-experimental-features 'nix-command flakes' \
+            run home-manager/master -- switch --flake "$REPO_DIR" "$@"
+    fi || fail "  échec de home-manager switch (une config $USER@$(hostname -s) existe-t-elle dans flake.nix ?)"
+}
+
 setup_home_manager() {
     if ! install_nix; then
         fail "  échec de l'installation de Nix, home-manager non lancé"
         return 0
     fi
 
-    local nix
-    nix="$(nix_bin)" || {
+    nix_bin >/dev/null || {
         fail "  nix introuvable après installation"
         return 0
     }
 
     [[ -e $HOME/.config/home-manager ]] || ln -s "$REPO_DIR" "$HOME/.config/home-manager"
 
-    info "home-manager (config $USER@$(hostname -s))..."
-    "$nix" --extra-experimental-features 'nix-command flakes' \
-        run home-manager/master -- switch --flake "$REPO_DIR" -b bak ||
-        fail "  échec de home-manager switch (une config $USER@$(hostname -s) existe-t-elle dans flake.nix ?)"
+    hm_switch -b bak
 }
 
 install_dot_command() {

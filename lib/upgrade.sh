@@ -155,8 +155,21 @@ new_kernel_installed() {
     [[ $newest != *"$(uname -r)"* ]]
 }
 
+upgrade_nix() {
+    local nix
+    nix="$(nix_bin)" || return 0
+
+    info "Nix (flake.lock)..."
+    "$nix" --extra-experimental-features 'nix-command flakes' flake update --flake "$REPO_DIR" || {
+        fail "  échec de nix flake update"
+        return 0
+    }
+    hm_switch
+}
+
 cmd_upgrade() {
     upgrade_system
+    upgrade_nix
     upgrade_rust
     upgrade_haskell
     upgrade_node
@@ -171,5 +184,5 @@ cmd_upgrade() {
         info "Nouveau noyau: après le redémarrage, « dot tablette » si la télécommande XP-Pen ne marche plus."
     fi
 
-    ok "Terminé. lazy-lock.json a pu changer: « dot push » pour l'enregistrer."
+    ok "Terminé. lazy-lock.json et flake.lock ont pu changer: « dot push » pour les enregistrer."
 }
