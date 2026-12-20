@@ -229,10 +229,10 @@ install_base() {
     if [[ $OS == macos ]]; then
         have brew || die "Homebrew introuvable (bootstrap.sh l'installe)"
 
-        brew install git rsync bash fish neovim gitleaks shellcheck
+        brew install git rsync bash fish neovim gitleaks
         brew install --cask kitty font-jetbrains-mono-nerd-font
     else
-        sudo dnf install -y git rsync fish neovim gitleaks ShellCheck
+        sudo dnf install -y git rsync fish neovim gitleaks
         install_kitty
         install_nerd_font
     fi

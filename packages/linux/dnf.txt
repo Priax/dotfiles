@@ -294,7 +294,6 @@ sddm-kcm
 SDL2_image-devel
 SDL2_ttf-devel
 SFML-devel
-ShellCheck
 shim-ia32
 shim-x64
 signon-kwallet-extension
