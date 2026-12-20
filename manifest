@@ -22,21 +22,6 @@
 ~/.config/kitty/current-theme.conf
 ~/.config/kitty/macos.conf
 
-~/.local/share/fonts/Daydream.ttf           # linux
-~/.local/share/fonts/TexMaths-BB.ttf        # linux
-~/.local/share/fonts/TexMaths-Cal.ttf       # linux
-~/.local/share/fonts/TexMaths-Frak.ttf      # linux
-~/.local/share/fonts/TexMaths-Rm.ttf        # linux
-~/.local/share/fonts/TexMaths-Scr.ttf       # linux
-~/.local/share/fonts/TexMaths-Symbols.ttf   # linux
-~/Library/Fonts/Daydream.ttf          < ~/.local/share/fonts/Daydream.ttf          # macos
-~/Library/Fonts/TexMaths-BB.ttf       < ~/.local/share/fonts/TexMaths-BB.ttf       # macos
-~/Library/Fonts/TexMaths-Cal.ttf      < ~/.local/share/fonts/TexMaths-Cal.ttf      # macos
-~/Library/Fonts/TexMaths-Frak.ttf     < ~/.local/share/fonts/TexMaths-Frak.ttf     # macos
-~/Library/Fonts/TexMaths-Rm.ttf       < ~/.local/share/fonts/TexMaths-Rm.ttf       # macos
-~/Library/Fonts/TexMaths-Scr.ttf      < ~/.local/share/fonts/TexMaths-Scr.ttf      # macos
-~/Library/Fonts/TexMaths-Symbols.ttf  < ~/.local/share/fonts/TexMaths-Symbols.ttf  # macos
-
 ~/.config/mimeapps.list    # linux
 ~/.config/fcitx5/profile   # linux
 ~/.config/fcitx5/config    # linux
