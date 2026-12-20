@@ -1,0 +1,7 @@
+[Desktop Entry]
+Exec=/home/priax/.nix-profile/bin/krita-bureau
+Name=Ouvrir / Bouger sur Krita
+NoDisplay=true
+StartupNotify=false
+Type=Application
+X-KDE-GlobalAccel-CommandShortcut=true
