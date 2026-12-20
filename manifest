@@ -27,8 +27,6 @@
 ~/.config/fcitx5/config    # linux
 
 ~/.config/pipewire/pipewire.conf.d/60-echo-cancel.conf  # linux
-~/.local/bin/fl  # linux
-~/.local/bin/krita-bureau  # linux
 
 /etc/docker/daemon.json  # linux
 

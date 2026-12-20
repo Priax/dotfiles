@@ -73,7 +73,7 @@ curl -fsSL https://raw.githubusercontent.com/Priax/dotfiles/main/bootstrap.sh | 
 Même commande sur Fedora et macOS (sur Mac, Homebrew est installé d'abord). Le script installe:
 
 - git, rsync, gitleaks, shellcheck, fish, nvim, kitty et JetBrainsMono Nerd Font;
-- ce dont la config nvim a besoin (go, npm, tree-sitter, ripgrep, ImageMagick,
+- ce dont la config nvim a besoin (go, npm, tree-sitter, ImageMagick,
   ffmpeg…);
 - par leur script officiel: Rust (les toolchains de `rustup.txt`), Haskell via ghcup (+ cabal-fmt
   si on veut), fnm et la dernière LTS de Node, Deno, et kitty sur Linux;

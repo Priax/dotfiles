@@ -34,7 +34,7 @@ FL_INPUT_MASTER="${FL_INPUT_MASTER:-}"
 FL_INPUT_CHANNELS="${FL_INPUT_CHANNELS:-aux0,aux1}"
 FL_START_WAVES="${FL_START_WAVES:-1}"
 
-SELF="$(readlink -f "$0")"
+SELF="$HOME/.nix-profile/bin/fl"
 DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}"
 APPS_DIR="$DATA_DIR/applications"
 ICONS_DIR="$DATA_DIR/icons/hicolor"
@@ -581,6 +581,6 @@ doctor) cmd_doctor ;;
 sources) cmd_sources ;;
 hide-waves) cmd_hide_waves ;;
 unhide-waves) cmd_unhide_waves ;;
--h | --help) sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//' ;;
+-h | --help) sed -n '/^# fl:/,/^$/p' "$0" | sed 's/^# \{0,1\}//' ;;
 *) cmd_run "$@" ;;
 esac
