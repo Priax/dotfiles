@@ -1,6 +1,7 @@
 # dotfiles
 
 Ma config sur Fedora et macOS: bash, fish, git, nvim, kitty, docker, postgresql…
+Synchronisée par `dot`, sauf une partie gérée par home-manager (Nix), voir [Nix](#nix).
 
 ## Organisation
 
@@ -12,6 +13,9 @@ home/        copie de ~           (ex: home/.config/fish/config.fish)
 system/      copie de /, en sudo  (ex: system/etc/docker/daemon.json)
 firefox/     copie du profil Firefox par défaut (ex: firefox/chrome/userChrome.css)
 packages/    listes de paquets: linux/ (dnf, flatpak…), macos/ (brew…)
+flake.nix    les configs home-manager, une par machine (priax@faith, priax@sylvestre)
+home.nix     le module commun, qui importe ceux de nix/
+nix/         fonts, packages, nix (nix.conf), scripts (Linux: fl, krita-bureau)
 ```
 
 ## Utilisation
@@ -35,7 +39,7 @@ nvim aux versions de `lazy-lock.json`, et les parsers et paquets Mason qui manqu
 `dot upgrade` met à jour les paquets système (dnf et flatpak, ou brew), kitty et
 JetBrainsMono Nerd Font, Rust et les outils cargo, Haskell (versions recommandées par ghcup), Node (dernière LTS
 via fnm), les paquets npm globaux, Deno, et dans nvim les plugins, parsers et paquets Mason. Si
-`lazy-lock.json` a changé, il faut ensuite faire `dot push`.
+`lazy-lock.json` a changé, il faut ensuite faire `dot push`. Il ne touche pas à ce que gère Nix.
 
 `dot clean` vide sans demander les caches, qui se re-téléchargent (dnf/brew, npm, yarn, pip, go,
 cargo, ghcup, miniatures, logs de nvim), et retire les plugins sortis de la config nvim. Pour le
@@ -53,16 +57,43 @@ machine ce qui n'est plus dans le repo (après sauvegarde), sauf les fichiers ex
 `fish_variables`.
 
 Le repo est public. `dot push` annule le commit s'il trouve un secret (ses propres motifs, puis
-`gitleaks`). Il passe aussi les scripts (`dot`, `lib/`, `bootstrap.sh`, `fl`, `krita-bureau`) à
-`shellcheck` et demande confirmation si quelque chose ressort.
+`gitleaks`). Il passe aussi à `shellcheck` les scripts (`dot`, `lib/`, `bootstrap.sh`, et dans
+`home/.local/bin/`: `fl`, `krita-bureau`, `stack`, `stack-ghc-snapshot`) et demande confirmation
+si quelque chose ressort.
 
 ## Le manifest
 
 - Suivre un nouveau fichier: l'ajouter au manifest, puis `dot push`.
 - Fichier propre à un OS: `# linux` ou `# macos` en fin de ligne.
-- Fichier du repo posé ailleurs sur une machine: `destination < source`, par exemple
-  `~/Library/Fonts/Daydream.ttf < ~/.local/share/fonts/Daydream.ttf  # macos`.
+- Fichier du repo posé ailleurs sur une machine: `destination < source`.
 - Fichier du profil Firefox: `firefox:chemin`, le dossier du profil est retrouvé dans `profiles.ini`.
+- Un fichier géré par home-manager ne doit pas être dans le manifest: les deux se battraient.
+
+## Nix
+
+home-manager gère:
+
+- `.clang-format`, `.gdbinit`, `~/.config/git/ignore`, `~/.config/nix/nix.conf`;
+- les polices Daydream et TexMaths;
+- les paquets de `nix/packages.nix`: nil, nixfmt, statix (Nix dans nvim), lazygit, ripgrep, fd,
+  shellcheck;
+- sur Linux, `fl` et `krita-bureau` (sources dans `home/.local/bin/`), et le `.desktop` du
+  raccourci Krita.
+
+```sh
+home-manager build    # vérifie sans rien activer
+home-manager switch   # active (~/.config/home-manager est un lien vers ce repo)
+nix flake update      # avance les versions de flake.lock, puis switch et dot push
+nix-collect-garbage -d  # retire les anciennes générations du store
+```
+
+Un `switch` est nécessaire après chaque changement de `home.nix`, de `nix/` ou d'un fichier qu'ils
+copient (ex: `home/.local/bin/fl`). Les fichiers dans `~` sont des liens en lecture seule vers
+`/nix/store`: on modifie le repo, pas `~`.
+
+Prendre un fichier jusque-là suivi par `dot`: l'ajouter dans `nix/`, le retirer du manifest,
+`git add`, puis `home-manager switch -b bak` (sinon un fichier identique déjà présent est laissé
+en place), et supprimer le `.bak`.
 
 ## Nouvelle machine
 
@@ -70,9 +101,12 @@ Le repo est public. `dot push` annule le commit s'il trouve un secret (ses propr
 curl -fsSL https://raw.githubusercontent.com/Priax/dotfiles/main/bootstrap.sh | bash
 ```
 
-Même commande sur Fedora et macOS (sur Mac, Homebrew est installé d'abord). Le script installe:
+Même commande sur Fedora et macOS (sur Mac, Homebrew est installé d'abord). Avant, ajouter dans
+`flake.nix` une config `utilisateur@machine` pour la nouvelle machine. Le script installe:
 
-- git, rsync, gitleaks, shellcheck, fish, nvim, kitty et JetBrainsMono Nerd Font;
+- git, rsync, gitleaks, fish, nvim, kitty et JetBrainsMono Nerd Font;
+- Nix (Fedora: le paquet, la règle SELinux du socket et `nix-daemon.socket`; Mac: l'installeur
+  officiel), puis lance `home-manager switch`, qui apporte la partie [Nix](#nix);
 - ce dont la config nvim a besoin (go, npm, tree-sitter, ImageMagick,
   ffmpeg…);
 - par leur script officiel: Rust (les toolchains de `rustup.txt`), Haskell via ghcup (+ cabal-fmt
@@ -93,10 +127,10 @@ Pas suivi, à refaire à la main:
   `~/.config/ssh/common.conf`, inclus par `dot apply`);
 - les clés GPG: copier `~/.gnupg`, ou `gpg --export-secret-keys` puis `gpg --import`;
 - `~/.gitconfig.local`, pour ce qui est propre à une machine (git-lfs sur le Mac).
-- le raccourci KDE du bouton de la télécommande qui amène Krita sur le bureau 4 (Linux):
-  Paramètres système → Clavier → Raccourcis → Ajouter un nouveau → Commande ou script,
-  commande `~/.local/bin/krita-bureau`, raccourci <kbd>Meta+Ctrl+Alt+K</kbd>. Le bouton qui
-  envoie ce raccourci est déjà réglé par `kcminputrc`.
+- la touche du raccourci KDE qui amène Krita sur le bureau 4 (Linux). La commande « Ouvrir /
+  Bouger sur Krita » est posée par home-manager: Paramètres système → Clavier → Raccourcis, lui
+  donner <kbd>Meta+Ctrl+Alt+K</kbd>. Le bouton de la télécommande qui envoie ce raccourci est
+  déjà réglé par `kcminputrc`.
 
 ## Applis à installer soi-même
 
@@ -110,6 +144,8 @@ Ni paquet ni installeur scriptable:
 - Vesktop
 - VirtualBox
 - Olympus
+- rouillo: binaire de la dernière release de github.com/Priax/Rouillo, dans `~/.local/bin`. Il se
+  met à jour tout seul, donc il reste hors de Nix.
 - FL Studio: prendre l'installeur dans l'archive Image-Line (forum, « FL Studio Installer
   Archive »), puis `fl install <installeur.exe>`. Ensuite, débloquer avec le compte Image-Line et
   réinstaller les plugins tiers (Waves Central, aussi avec `fl install`).

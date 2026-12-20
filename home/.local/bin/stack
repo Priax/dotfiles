@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Enveloppe autour du stack de ghcup: pour 'stack new' et 'stack init' sans
+# --snapshot/--resolver explicite, choisit automatiquement le snapshot qui
+# correspond au GHC actif (voir stack-ghc-snapshot). Le reste passe tel quel.
+real_stack="$HOME/.ghcup/bin/stack"
+
+cmd=""
+for arg in "$@"; do
+    case $arg in
+        --snapshot|--snapshot=*|--resolver|--resolver=*) exec "$real_stack" "$@" ;;
+        -*) ;;
+        *) [[ -z $cmd ]] && cmd=$arg ;;
+    esac
+done
+
+if [[ $cmd == new || $cmd == init ]]; then
+    snapshot=$(stack-ghc-snapshot) && [[ -n $snapshot ]] \
+        && exec "$real_stack" --snapshot "$snapshot" "$@"
+fi
+exec "$real_stack" "$@"

@@ -27,6 +27,8 @@
 ~/.config/fcitx5/config    # linux
 
 ~/.config/pipewire/pipewire.conf.d/60-echo-cancel.conf  # linux
+~/.local/bin/stack  # linux
+~/.local/bin/stack-ghc-snapshot  # linux
 
 /etc/docker/daemon.json  # linux
 

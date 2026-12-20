@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Affiche le snapshot Stackage le plus récent dont le compilateur est exactement
+# le GHC actif (celui du PATH, choisi par ghcup).
+# Ordre de préférence: LTS (de la plus récente à la plus ancienne), puis nightly.
+# Si aucun snapshot n'utilise cette version: snapshot "compilateur seul" ghc-X.Y.Z
+# (seuls les paquets livrés avec GHC sont fournis, le reste passe par extra-deps).
+set -euo pipefail
+
+ghc_version=$(ghc --numeric-version)
+raw=https://raw.githubusercontent.com/commercialhaskell/stackage-snapshots/master
+
+compiler_of() { # $1 = chemin du yaml dans stackage-snapshots
+    curl -fsS "$raw/$1" 2>/dev/null | grep -m1 -oE 'compiler: *ghc-[0-9.]+' | sed 's/.*ghc-//'
+}
+
+snapshots=$(curl -fsS https://www.stackage.org/download/snapshots.json) || {
+    echo "stack-ghc-snapshot: impossible de joindre stackage.org" >&2
+    echo "ghc-$ghc_version"
+    exit 0
+}
+
+# Dernière version de chaque série LTS, de la plus récente à la plus ancienne
+# (les 4 dernières séries suffisent: les vieilles n'auront jamais un GHC récent).
+lts_list=$(grep -oE '"lts-[0-9]+":"lts-[0-9]+\.[0-9]+"' <<<"$snapshots" \
+    | sed -E 's/.*:"(lts-[0-9]+\.[0-9]+)"/\1/' | sort -t- -k2,2 -Vr | head -4)
+
+for snap in $lts_list; do
+    major=${snap#lts-}; major=${major%%.*}
+    minor=${snap##*.}
+    if [[ $(compiler_of "lts/$major/$minor.yaml") == "$ghc_version" ]]; then
+        echo "$snap"; exit 0
+    fi
+done
+
+nightly=$(grep -oE '"nightly":"nightly-[0-9-]+"' <<<"$snapshots" | sed -E 's/.*"(nightly-[0-9-]+)"/\1/')
+if [[ -n $nightly ]]; then
+    IFS=- read -r _ y m d <<<"$nightly"
+    if [[ $(compiler_of "nightly/$y/$((10#$m))/$((10#$d)).yaml") == "$ghc_version" ]]; then
+        echo "$nightly"; exit 0
+    fi
+fi
+
+echo "stack-ghc-snapshot: aucun snapshot Stackage n'utilise GHC $ghc_version," \
+     "utilisation de ghc-$ghc_version (dépendances à mettre en extra-deps)" >&2
+echo "ghc-$ghc_version"
