@@ -1,12 +1,11 @@
--- MDX: aide à écrire les props des composants, avec mdx-analyzer.
--- Après `<Figure `, les props pas encore écrites s'affichent en texte fantôme jusqu'à la
--- frappe suivante. <Tab> / <S-Tab> en sélectionnent une et montrent sa doc, <CR> l'écrit
--- (touches définies dans plugins/completion.lua).
--- Sur un nom de prop complet, sa doc reste affichée jusqu'au `=`.
+-- MDX: aide à la saisie des props des composants (via mdx-analyzer).
+-- Après `<Figure`: tous les champs restants en texte fantôme, retiré dès qu'on tape.
+-- Sur un nom de champ complet: sa doc dans une fenêtre flottante jusqu'au `=`.
+-- <Tab> / <S-Tab>: sélectionne un champ fantôme (et affiche sa doc), <CR>: l'écrit (voir le mapping cmp dans plugins.lua).
 
 local M = {}
 
--- fichier du blog (projet Astro) qui déclare les composants et le type de leurs props
+-- Fichier du projet Astro qui déclare les composants du blog et le type de leurs props
 local PROPS_FILE = "src/components/blog/props.ts"
 
 local ns = vim.api.nvim_create_namespace "mdx_props"
@@ -15,8 +14,8 @@ local failed = {} -- "id du client:composant" -> vim.uv.now() après 5 essais sa
 local FAILED_TTL = 10000 -- ms avant de redemander un composant en échec
 local state = {} -- buf -> { tick, win, doc_key, ghost, last }
 
--- Cache vidé quand le code des composants a pu changer: enregistré dans nvim, ou modifié
--- ailleurs (git pull dans un terminal) avant de revenir dans nvim
+-- Les props viennent du code des composants: cache vidé quand ce code a pu changer
+-- (enregistré dans nvim, ou de retour dans nvim après un git pull dans le terminal)
 local function reset_cache()
     props_cache, failed = {}, {}
 end
@@ -31,8 +30,7 @@ local function mdx_client(buf)
     return vim.lsp.get_clients({ bufnr = buf, name = "mdx_analyzer" })[1]
 end
 
--- Balise ouverte sous le curseur: nom du composant, attributs déjà écrits, et où on en est
--- (mode: "tagname", "space", "name" ou "value")
+-- Balise ouverte sous le curseur: nom du composant, mode ("tagname" | "space" | "name" | "value") et attributs déjà écrits
 local function parse_tag(buf, row, col)
     local lines = vim.api.nvim_buf_get_lines(buf, math.max(0, row - 10), row + 1, false)
     lines[#lines] = lines[#lines]:sub(1, col)
@@ -78,7 +76,7 @@ local function position(buf, row, col)
     }
 end
 
--- une clé par serveur, deux projets peuvent avoir un composant du même nom
+-- Clé de cache par serveur: deux projets peuvent avoir un composant du même nom
 local function cache_key(client, name)
     return client.id .. ":" .. name
 end
@@ -88,7 +86,7 @@ local function fetch_props(buf, client, row, col, name, callback, on_fail)
     if props_cache[key] then
         return callback(props_cache[key])
     end
-    -- composant sans props ou inconnu: on ne redemande pas à chaque frappe
+    -- Composant sans props (ou inconnu): pas de nouvelle série de requêtes à chaque frappe
     if failed[key] and vim.uv.now() - failed[key] < FAILED_TTL then
         return
     end
@@ -102,7 +100,7 @@ local function fetch_props(buf, client, row, col, name, callback, on_fail)
         for _, item in ipairs(result.items or result) do
             local prop = item.label:gsub("%?$", "")
             local is_field = item.kind == 5 or item.kind == 10
-            -- un nom en majuscule est un composant: la requête est tombée sur le nom de balise
+            -- Noms de composants en majuscule: la requête est tombée sur le nom de balise, pas sur les props
             if is_field and prop:match "^%u" then
                 return on_fail()
             end
@@ -112,7 +110,7 @@ local function fetch_props(buf, client, row, col, name, callback, on_fail)
             end
         end
         if #props == 0 then
-            -- si la réponse n'est pas vide, le serveur est prêt et le composant n'a pas de props
+            -- réponse non vide mais sans props: le serveur est prêt, le composant n'en a pas
             return on_fail(#(result.items or result) > 0)
         end
         props_cache[key] = props
@@ -120,10 +118,10 @@ local function fetch_props(buf, client, row, col, name, callback, on_fail)
     end, buf)
 end
 
--- Noms des props d'un composant d'après PROPS_FILE, nil si le composant est inconnu
+-- Noms des props d'un composant, lus dans PROPS_FILE (nil si composant inconnu)
 local props_ts = {}
 function M.prop_names(buf, name)
-    local root = vim.fs.root(buf, { "astro.config.mjs", "astro.config.ts", "astro.config.js" })
+    local root = vim.fs.root(buf, "astro.config.mjs")
     if not root then
         return nil
     end
@@ -205,8 +203,7 @@ local function show_ghost(buf, s, row, col, tag, props, prefix)
     render_ghost(buf, s.ghost)
 end
 
--- Exemple de valeur d'après le type: le premier littéral qui n'est pas la valeur par défaut,
--- sinon une valeur selon le type
+-- Exemple de valeur tiré du type: premier littéral différent du défaut, sinon selon le type
 local function example(name, detail, doc)
     local typ = detail:match "%?*: (.*)$" or ""
     local default = doc:match "%*@default%*%s*```%s*(.-)%s*```"
@@ -282,7 +279,7 @@ local function update(buf, retry)
         return close_doc(s)
     end
 
-    -- juste après le nom, on interroge le serveur après l'espace du ` />` ajouté
+    -- Juste après le nom, les props se demandent après l'espace du ` />` ajouté
     local line = vim.api.nvim_get_current_line()
     if tag.mode == "tagname" and line:sub(col + 1, col + 1) ~= " " then
         return close_doc(s)
@@ -305,8 +302,8 @@ local function update(buf, retry)
         end
         close_doc(s)
     end, function(no_props)
-        -- Réponse vide: le serveur démarre encore, on redemande un peu plus tard.
-        -- Après 5 essais, si le serveur a répondu, c'est que le composant n'a pas de props.
+        -- Serveur pas encore prêt (réponse vide): on redemande un peu plus tard.
+        -- Après 5 essais, si le serveur a bien répondu, le composant n'a pas de props
         if s.retry >= 5 then
             if no_props then
                 failed[cache_key(client, tag.name)] = vim.uv.now()
@@ -334,16 +331,7 @@ local function current_ghost()
     return s, ghost
 end
 
--- Y a-t-il des props fantômes sous le curseur (et, avec selected, l'une est-elle sélectionnée) ?
--- blink.cmp appelle ses touches dans un mapping <expr>, où on ne peut ni modifier le texte ni
--- fermer une fenêtre (E565). Les touches testent donc ici, puis lancent select / accept dans un
--- vim.schedule.
-function M.has_ghost(selected)
-    local _, ghost = current_ghost()
-    return ghost ~= nil and (not selected or ghost.sel ~= nil)
-end
-
--- Sélectionne la prop suivante (dir = 1) ou précédente (dir = -1), false s'il n'y en a pas
+-- Sélectionne le champ fantôme suivant (dir = 1) ou précédent (dir = -1) ; false s'il n'y en a pas
 function M.select(dir)
     local s, ghost = current_ghost()
     if not ghost then
@@ -351,15 +339,15 @@ function M.select(dir)
     end
     local n = #ghost.props
     ghost.sel = ghost.sel and ((ghost.sel - 1 + dir) % n) + 1 or (dir > 0 and 1 or n)
-    if package.loaded["blink.cmp"] then
-        require("blink.cmp").hide()
+    if package.loaded.cmp then
+        require("cmp").close()
     end
     render_ghost(vim.api.nvim_get_current_buf(), ghost)
     show_ghost_doc(vim.api.nvim_get_current_buf(), s, ghost.props[ghost.sel])
     return true
 end
 
--- Écrit la prop sélectionnée, false si aucune ne l'est
+-- Écrit le champ fantôme sélectionné ; false si aucun n'est sélectionné
 function M.accept()
     local s, ghost = current_ghost()
     if not ghost or not ghost.sel then
@@ -368,14 +356,14 @@ function M.accept()
     local item = ghost.props[ghost.sel].item
     local text = (item.insertText or item.label:gsub("%?$", "")):gsub("'", '"')
     if ghost.prefix ~= "" then
-        -- juste après le nom, on écrit après l'espace du ` />`
+        -- Juste après le nom: on passe l'espace du ` />` pour écrire le champ après
         vim.api.nvim_win_set_cursor(0, { ghost.row + 1, ghost.col + 1 })
     end
     clear(vim.api.nvim_get_current_buf())
     close_doc(s)
     s.ghost = nil
     if item.insertTextFormat == 2 then
-        vim.snippet.expand(text .. " $0")
+        require("luasnip").lsp_expand(text .. " $0")
     else
         vim.api.nvim_put({ text .. " " }, "c", false, true)
     end
@@ -393,7 +381,7 @@ function M.attach(buf)
         group = group,
         buffer = buf,
         callback = function()
-            -- une frappe déclenche CursorMovedI et TextChangedI, on ne met à jour qu'une fois
+            -- Une frappe déclenche CursorMovedI et TextChangedI: une seule mise à jour par état
             local s = state[buf]
             local cursor = vim.api.nvim_win_get_cursor(0)
             local key = vim.b[buf].changedtick .. ":" .. cursor[1] .. ":" .. cursor[2]
