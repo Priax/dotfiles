@@ -23,7 +23,6 @@
 ~/.config/kitty/current-theme.conf
 ~/.config/kitty/macos.conf
 
-~/.clang-format
 ~/.gdbinit
 
 ~/.local/share/fonts/Daydream.ttf           # linux

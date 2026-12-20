@@ -20,3 +20,6 @@ home/.aws/
 home/.local/share/fonts/*
 !home/.local/share/fonts/Daydream.ttf
 !home/.local/share/fonts/TexMaths-*.ttf
+
+# nix build
+result

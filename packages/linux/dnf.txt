@@ -28,7 +28,6 @@ boost-devel
 bpftool
 breeze-icon-theme-fedora
 brltty
-busybox
 byacc
 caca-utils
 ccache
@@ -219,6 +218,7 @@ NetworkManager-config-connectivity-fedora
 NetworkManager-ppp
 nfs-utils
 nginx
+nix
 nmap
 nodejs24-npm
 okular
@@ -272,6 +272,7 @@ pulseaudio-libs-devel
 python3.12-devel
 python3-devel
 python3-notebook
+python3-openpyxl
 python3-scrapy
 qbittorrent
 qemu-guest-agent
