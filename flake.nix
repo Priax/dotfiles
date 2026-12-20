@@ -16,6 +16,7 @@
           username,
           homeDirectory,
           extraModules ? [ ],
+          genericLinux ? false,
         }:
         home-manager.lib.homeManagerConfiguration {
           pkgs = nixpkgs.legacyPackages.${system};
@@ -24,6 +25,7 @@
             {
               home.username = username;
               home.homeDirectory = homeDirectory;
+              targets.genericLinux.enable = genericLinux;
             }
           ]
           ++ extraModules;
@@ -36,6 +38,7 @@
           username = "priax";
           homeDirectory = "/home/priax";
           extraModules = [ ./nix/scripts.nix ];
+          genericLinux = true;
         };
         "priax@sylvestre" = mkHome {
           system = "aarch64-darwin";

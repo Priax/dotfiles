@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, ... }:
 
 {
   imports = [
@@ -17,7 +17,6 @@
   xdg.configFile."git/ignore".source = ./home/.config/git/ignore;
 
   programs.home-manager.enable = true;
-  targets.genericLinux.enable = pkgs.stdenv.hostPlatform.isLinux;
 
   # Pour un fichier que le programme réécrit (lazy-lock.json) : lien direct vers le repo.
   # xdg.configFile."nvim".source = config.lib.file.mkOutOfStoreSymlink
