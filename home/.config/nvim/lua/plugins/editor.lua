@@ -21,6 +21,13 @@ return {
         config = true,
     },
 
+    -- règle shiftwidth d'après l'indentation du fichier, donc d'après son formateur
+    {
+        "NMAC427/guess-indent.nvim",
+        event = { "BufReadPre", "BufNewFile" },
+        opts = {},
+    },
+
     {
         "esmuellert/codediff.nvim",
         cmd = "CodeDiff",

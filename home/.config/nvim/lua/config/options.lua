@@ -6,7 +6,7 @@ local o = vim.o
 
 o.shiftwidth = 4
 o.tabstop = 4
-o.softtabstop = 4
+o.softtabstop = -1 -- suit shiftwidth
 
 -- numéros absolus, <leader>uL pour basculer
 o.relativenumber = false
