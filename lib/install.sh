@@ -245,7 +245,7 @@ install_base() {
 #   go, npm, python3       paquets Mason
 #   tree-sitter, gcc       parsers de nvim-treesitter
 #   magick, ffmpeg         image.nvim, aperçu des vidéos
-# via home-manager (nix) :
+# via home-manager:
 #   rg, fd                 picker et explorateur de Snacks
 #   lazygit                <leader>gg
 install_nvim_deps() {
@@ -325,6 +325,54 @@ switch_to_fish() {
     chsh -s "$fish"
 }
 
+nix_bin() {
+    if have nix; then
+        command -v nix
+    elif [[ -x /nix/var/nix/profiles/default/bin/nix ]]; then
+        echo /nix/var/nix/profiles/default/bin/nix
+    else
+        return 1
+    fi
+}
+
+install_nix() {
+    if [[ $OS == macos ]]; then
+        nix_bin >/dev/null && return 0
+        info "Nix (installeur officiel)..."
+        sh <(curl -fsSL https://nixos.org/nix/install) --daemon </dev/tty
+        return
+    fi
+
+    sudo dnf install -y nix nix-daemon policycoreutils-python-utils || return 1
+
+    # /nix n'a pas d'étiquette SELinux donc sans cette règle, systemd ne peut pas y créer le socket
+    if ! sudo semanage fcontext -l -C | grep -q '/nix/var/nix/daemon-socket'; then
+        sudo semanage fcontext -a -t var_run_t '/nix/var/nix/daemon-socket(/.*)?' || return 1
+    fi
+    sudo restorecon -R /nix/var/nix/daemon-socket || return 1
+    sudo systemctl enable --now nix-daemon.socket
+}
+
+setup_home_manager() {
+    if ! install_nix; then
+        fail "  échec de l'installation de Nix, home-manager non lancé"
+        return 0
+    fi
+
+    local nix
+    nix="$(nix_bin)" || {
+        fail "  nix introuvable après installation"
+        return 0
+    }
+
+    [[ -e $HOME/.config/home-manager ]] || ln -s "$REPO_DIR" "$HOME/.config/home-manager"
+
+    info "home-manager (config $USER@$(hostname -s))..."
+    "$nix" --extra-experimental-features 'nix-command flakes' \
+        run home-manager/master -- switch --flake "$REPO_DIR" -b bak ||
+        fail "  échec de home-manager switch (une config $USER@$(hostname -s) existe-t-elle dans flake.nix ?)"
+}
+
 install_dot_command() {
     mkdir -p "$HOME/.local/bin"
     ln -sf "$REPO_DIR/dot" "$HOME/.local/bin/dot"
@@ -346,6 +394,7 @@ cmd_install() {
 
     install_base
     cmd_apply
+    setup_home_manager
 
     install_tools
     install_packages

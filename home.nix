@@ -4,6 +4,7 @@
   imports = [
     ./nix/fonts.nix
     ./nix/packages.nix
+    ./nix/nix.nix
   ];
 
   home = {
