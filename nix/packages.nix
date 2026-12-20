@@ -8,5 +8,6 @@
     lazygit
     ripgrep
     fd
+    shellcheck
   ];
 }

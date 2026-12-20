@@ -154,6 +154,8 @@ pkg_npm() {
     local npm
     npm="$(system_npm)" || return 1
 
+    [[ -d $NPM_CONFIG_PREFIX/lib ]] || return 0
+
     "$npm" ls -g --depth=0 --json | python3 -I -c '
 import json, sys
 

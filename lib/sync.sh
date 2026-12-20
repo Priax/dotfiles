@@ -108,7 +108,7 @@ check_secrets() {
 
 check_scripts() {
     if ! have shellcheck; then
-        warn "shellcheck absent, scripts non vérifiés (dnf install ShellCheck, ou brew install shellcheck)"
+        warn "shellcheck absent, scripts non vérifiés (fourni par home-manager: home-manager switch)"
         return 0
     fi
 
