@@ -252,7 +252,7 @@ install_nvim_deps() {
     info "Dépendances de la config nvim..."
 
     if [[ $OS == macos ]]; then
-        brew install go node ripgrep fd lazygit tree-sitter-cli imagemagick ffmpeg
+        brew install go node tree-sitter-cli imagemagick ffmpeg
         return
     fi
 

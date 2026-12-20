@@ -1,11 +1,12 @@
--- :checkhealth configs vérifie les outils externes, les paquets Mason et les parsers.
--- Les outils sont installés par dot install (install_nvim_deps, install_tools): garder les deux
--- listes en phase.
+-- :checkhealth configs: ce dont cette config a besoin hors de nvim, et ce qu'elle doit avoir
+-- installé (paquets Mason, parsers). Les outils sont installés par « dot install »
+-- (install_nvim_deps et install_tools): garder les deux listes en phase.
 
 local M = {}
 local health = vim.health
 local is_mac = vim.fn.has "mac" == 1
 
+-- { exécutable(s) (un seul suffit), à quoi il sert, manquant = erreur (true) ou avertissement }
 local tools = {
     { { "git" }, "lazy.nvim, Mason", true },
     { { "curl" }, "Mason, nvim-treesitter, image.nvim", true },
@@ -15,9 +16,7 @@ local tools = {
     { { "npm" }, "paquets Mason npm (LSP web, prettier, mdx-analyzer)", true },
     { { "go" }, "paquets Mason go (gopls, goimports, delve)", true },
     { { "python3" }, "paquet Mason pypi (clang-format)", true },
-    { { "rg" }, "Snacks picker (grep)" },
-    { { "fd", "fdfind" }, "Snacks picker et explorateur (fichiers)" },
-    { { "lazygit" }, "<leader>gg (Snacks lazygit)" },
+    { { "rg" }, "Telescope live_grep" },
     { { "magick" }, "image.nvim" },
     { { "ffmpeg" }, "aperçu des vidéos (miniatures)" },
     { { "ffprobe" }, "aperçu des vidéos (infos)" },
@@ -81,10 +80,7 @@ local function check_parsers()
     if #missing == 0 then
         health.ok(("les %d parsers sont installés"):format(#wanted))
     else
-        health.error(
-            "manquants: " .. table.concat(missing, ", "),
-            "relancer nvim (installés au démarrage) ou :TSUpdate"
-        )
+        health.error("manquants: " .. table.concat(missing, ", "), ":TSInstallAll")
     end
 end
 

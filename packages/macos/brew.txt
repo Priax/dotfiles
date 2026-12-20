@@ -10,6 +10,5 @@ imagemagick
 neovim
 node
 pkgconf
-ripgrep
 rsync
 tree-sitter-cli

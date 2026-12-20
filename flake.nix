@@ -7,10 +7,41 @@
     };
   };
 
-  outputs = { nixpkgs, home-manager, ... }: {
-    homeConfigurations.priax = home-manager.lib.homeManagerConfiguration {
-      pkgs = nixpkgs.legacyPackages.x86_64-linux;
-      modules = [ ./home.nix ];
+  outputs =
+    { nixpkgs, home-manager, ... }:
+    let
+      mkHome =
+        {
+          system,
+          username,
+          homeDirectory,
+          extraModules ? [ ],
+        }:
+        home-manager.lib.homeManagerConfiguration {
+          pkgs = nixpkgs.legacyPackages.${system};
+          modules = [
+            ./home.nix
+            {
+              home.username = username;
+              home.homeDirectory = homeDirectory;
+            }
+          ]
+          ++ extraModules;
+        };
+    in
+    {
+      homeConfigurations = {
+        "priax@faith" = mkHome {
+          system = "x86_64-linux";
+          username = "priax";
+          homeDirectory = "/home/priax";
+          extraModules = [ ./nix/scripts.nix ];
+        };
+        "priax@sylvestre" = mkHome {
+          system = "aarch64-darwin";
+          username = "priax";
+          homeDirectory = "/Users/priax";
+        };
+      };
     };
-  };
 }
