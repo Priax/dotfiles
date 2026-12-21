@@ -49,6 +49,16 @@
           homeDirectory = "/Users/priax";
         };
       };
+      packages.x86_64-linux.udev-hid-bpf =
+        nixpkgs.legacyPackages.x86_64-linux.callPackage ./nix/pkgs/udev-hid-bpf.nix
+          { };
+
+      packages.x86_64-linux.hid-bpf-ack05 =
+        nixpkgs.legacyPackages.x86_64-linux.callPackage ./nix/pkgs/hid-bpf-ack05.nix
+          {
+            kernel = nixpkgs.legacyPackages.x86_64-linux.linuxPackages_latest.kernel;
+          };
+
       nixosConfigurations.faith = nixpkgs.lib.nixosSystem {
         modules = [ ./nixos/faith/configuration.nix ];
       };

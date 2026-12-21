@@ -1,9 +1,12 @@
 { pkgs, ... }:
 
 {
+  imports = [ ./tablette.nix ];
+
   nixpkgs.hostPlatform = "x86_64-linux";
   system.stateVersion = "26.11";
   networking.hostName = "faith";
+  boot.kernelPackages = pkgs.linuxPackages_latest;
   time.timeZone = "Europe/Paris";
   i18n.defaultLocale = "fr_FR.UTF-8";
   console.keyMap = "fr";
