@@ -372,6 +372,7 @@ hm_switch() {
 
     local nix
     nix="$(nix_bin)" || return 0
+    PATH="${nix%/*}:$PATH"
 
     info "home-manager switch..."
     if have home-manager; then
