@@ -26,7 +26,6 @@
   users.users.priax = {
     isNormalUser = true;
     extraGroups = [ "wheel" ];
-    initialPassword = "tempo";
   };
   i18n.inputMethod = {
     enable = true;
@@ -61,9 +60,12 @@
     "nix-command"
     "flakes"
   ];
-  virtualisation.vmVariant.virtualisation = {
-    memorySize = 4096;
-    cores = 4;
-    qemu.options = [ "-display gtk,zoom-to-fit=on" ];
+  virtualisation.vmVariant = {
+    virtualisation = {
+      memorySize = 4096;
+      cores = 4;
+      qemu.options = [ "-display gtk,zoom-to-fit=on" ];
+    };
+    users.users.priax.initialPassword = "tempo";
   };
 }

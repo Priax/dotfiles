@@ -19,6 +19,8 @@
       ...
     }:
     let
+      system = "x86_64-linux";
+      pkgs = nixpkgs.legacyPackages.${system};
       myModules = [
         ./nix/scripts.nix
         ./nix/fcitx.nix
@@ -48,7 +50,7 @@
     {
       homeConfigurations = {
         "priax@faith" = mkHome {
-          system = "x86_64-linux";
+          inherit system;
           username = "priax";
           homeDirectory = "/home/priax";
           extraModules = myModules;
@@ -60,10 +62,9 @@
           homeDirectory = "/Users/priax";
         };
       };
-      devShells.x86_64-linux.zephyr =
+      devShells.${system}.zephyr =
         let
-          pkgs = nixpkgs.legacyPackages.x86_64-linux;
-          zephyr = zephyr-nix.packages.x86_64-linux;
+          zephyr = zephyr-nix.packages.${system};
         in
         pkgs.mkShell {
           packages = [
@@ -78,15 +79,12 @@
           '';
         };
 
-      packages.x86_64-linux.udev-hid-bpf =
-        nixpkgs.legacyPackages.x86_64-linux.callPackage ./nix/pkgs/udev-hid-bpf.nix
-          { };
-
-      packages.x86_64-linux.hid-bpf-ack05 =
-        nixpkgs.legacyPackages.x86_64-linux.callPackage ./nix/pkgs/hid-bpf-ack05.nix
-          {
-            kernel = nixpkgs.legacyPackages.x86_64-linux.linuxPackages_latest.kernel;
-          };
+      packages.${system} = {
+        udev-hid-bpf = pkgs.callPackage ./nix/pkgs/udev-hid-bpf.nix { };
+        hid-bpf-ack05 = pkgs.callPackage ./nix/pkgs/hid-bpf-ack05.nix {
+          inherit (pkgs.linuxPackages_latest) kernel;
+        };
+      };
 
       nixosConfigurations.faith = nixpkgs.lib.nixosSystem {
         modules = [

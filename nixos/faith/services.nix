@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 {
   virtualisation = {
@@ -52,5 +52,13 @@
     "wireshark"
     "vboxusers"
   ];
-  nixpkgs.config.allowUnfree = true;
+  nixpkgs.config.allowUnfreePredicate =
+    pkg:
+    builtins.elem (lib.getName pkg) [
+      "ngrok"
+      "discord"
+      "discord-unwrapped"
+      "steam"
+      "steam-unwrapped"
+    ];
 }

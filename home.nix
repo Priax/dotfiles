@@ -18,7 +18,6 @@
 
   programs.home-manager.enable = true;
 
-  # Pour un fichier que le programme réécrit (lazy-lock.json) : lien direct vers le repo.
-  # xdg.configFile."nvim".source = config.lib.file.mkOutOfStoreSymlink
-  #   "${config.home.homeDirectory}/delivery/dotfiles/home/.config/nvim";
+  xdg.configFile."nvim".source =
+    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/delivery/dotfiles/home/.config/nvim";
 }

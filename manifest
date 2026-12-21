@@ -14,8 +14,6 @@
 # voir ensure_ssh_include dans dot
 ~/.config/ssh/common.conf
 
-~/.config/nvim/
-
 ~/.config/kcminputrc        # linux
 ~/.config/autostart/org.kde.kalendarac.desktop  # linux
 ~/src/hid-bpf-ack05/        # fedora
