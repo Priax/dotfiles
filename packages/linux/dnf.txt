@@ -256,6 +256,7 @@ qemu-system-arm
 qemu-system-x86-core
 qrca
 qt6-qtquick3d-devel
+R-core
 readline-devel
 remove-retired-packages
 rootfiles
@@ -265,7 +266,6 @@ rpmfusion-free-release
 rpmfusion-nonfree-appstream-data
 rpmfusion-nonfree-release
 rsyslog
-R-xfun
 sddm-breeze
 sddm-kcm
 SDL2_image-devel
