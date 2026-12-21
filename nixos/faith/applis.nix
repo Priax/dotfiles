@@ -17,6 +17,8 @@
       mediawriter
       mpv
       pdfpc
+      qFlipper
+      retroarch
       perf
       pgadmin4-desktopmode
       qbittorrent
@@ -69,6 +71,7 @@
     };
   };
 
+  hardware.flipperzero.enable = true;
   zramSwap.enable = true;
 
   fonts.packages = with pkgs; [
@@ -79,6 +82,7 @@
   ];
 
   programs = {
+    nix-ld.enable = true;
     firefox.enable = true;
     fish.enable = true;
     gnupg.agent.enable = true;

@@ -84,6 +84,34 @@
     wineWow64Packages.staging
     winetricks
 
+    rustup
+    cargo-audit
+    cargo-binutils
+    cargo-clean-recursive
+    cargo-edit
+    cargo-flamegraph
+    cargo-generate
+    cargo-make
+    cargo-public-api
+    cargo-tauri
+    cargo-watch
+    microserver
+    sqlx-cli
+    trunk
+    twiggy
+    wasm-pack
+    ghc
+    cabal-install
+    stack
+    haskell-language-server
+    nodejs_24
+    nest-cli
+    npm-check-updates
+    pm2
+    wrangler
+    ngrok
+    deno
+
     (python3.withPackages (
       ps: with ps; [
         notebook
