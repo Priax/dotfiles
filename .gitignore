@@ -23,3 +23,5 @@ home/.local/share/fonts/*
 result
 
 *.qcow2
+
+home/.config/fish/fish_variables

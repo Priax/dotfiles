@@ -7,7 +7,6 @@
 ~/.profile
 ~/.zprofile                # macos
 ~/.zshenv                  # macos
-~/.config/fish/
 ~/.config/env.sh
 
 ~/.gitconfig

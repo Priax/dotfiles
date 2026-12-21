@@ -24,5 +24,6 @@ in
     "git/ignore".source = ./home/.config/git/ignore;
     "nvim".source = config.lib.file.mkOutOfStoreSymlink "${dot}/.config/nvim";
     "kitty".source = config.lib.file.mkOutOfStoreSymlink "${dot}/.config/kitty";
+    "fish".source = config.lib.file.mkOutOfStoreSymlink "${dot}/.config/fish";
   };
 }
