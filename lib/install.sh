@@ -373,6 +373,7 @@ hm_switch() {
     local nix
     nix="$(nix_bin)" || return 0
     PATH="${nix%/*}:$PATH"
+    export NIX_CONFIG="extra-experimental-features = nix-command flakes"
 
     info "home-manager switch..."
     if have home-manager; then
