@@ -32,5 +32,5 @@
 /var/lib/pgsql/data/pg_hba.conf  # fedora
 /var/lib/pgsql/data/pg_ident.conf  # fedora
 
-firefox:chrome/
-firefox:user.js
+firefox:chrome/  # macos
+firefox:user.js  # macos

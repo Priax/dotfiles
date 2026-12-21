@@ -87,6 +87,12 @@ home-manager gère:
 - sur Linux, fcitx5 comme méthode de saisie de KWin (la seule clé `InputMethod` de `kwinrc`),
   et sur Fedora l'autostart d'imsettings masqué (il ne gère pas Plasma).
 
+- sur Linux, le service `veille-stages` (timer de 9 h, Python de Nix), et sur faith les liens
+  `chrome/` et `user.js` du profil Firefox vers `firefox/` du repo;
+- les liens `~/.config/nvim`, `kitty` et `fish` vers le repo (`mkOutOfStoreSymlink`): les modifications
+  arrivent directement dans le repo, sans `dot save`;
+- un nettoyage hebdomadaire du store (`nix.gc`, générations de plus de 14 jours).
+
 Le devShell `zephyr` (zephyr-nix) apporte le SDK Zephyr (cible ARM), west, cmake, ninja et
 openocd, avec `ZEPHYR_BASE` sur `~/zephyrproject/zephyr`:
 `nix develop ~/delivery/dotfiles#zephyr -c fish`.
