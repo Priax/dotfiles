@@ -4,6 +4,7 @@
   imports = [
     ./tablette.nix
     ./embarque.nix
+    ./services.nix
   ];
 
   nixpkgs.hostPlatform = "x86_64-linux";
