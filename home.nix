@@ -1,5 +1,8 @@
 { config, ... }:
 
+let
+  dot = "${config.home.homeDirectory}/delivery/dotfiles/home";
+in
 {
   imports = [
     ./nix/fonts.nix
@@ -14,10 +17,12 @@
       ".gdbinit".source = ./home/.gdbinit;
     };
   };
-  xdg.configFile."git/ignore".source = ./home/.config/git/ignore;
 
   programs.home-manager.enable = true;
 
-  xdg.configFile."nvim".source =
-    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/delivery/dotfiles/home/.config/nvim";
+  xdg.configFile = {
+    "git/ignore".source = ./home/.config/git/ignore;
+    "nvim".source = config.lib.file.mkOutOfStoreSymlink "${dot}/.config/nvim";
+    "kitty".source = config.lib.file.mkOutOfStoreSymlink "${dot}/.config/kitty";
+  };
 }
