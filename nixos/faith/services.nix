@@ -1,4 +1,4 @@
-_:
+{ pkgs, ... }:
 
 {
   virtualisation = {
@@ -16,11 +16,18 @@ _:
   };
   services = {
     postgresql.enable = true;
+    mysql = {
+      enable = true;
+      package = pkgs.mariadb_118;
+    };
     ollama.enable = true;
   };
   programs = {
     steam.enable = true;
-    wireshark.enable = true;
+    wireshark = {
+      enable = true;
+      package = pkgs.wireshark;
+    };
   };
   security = {
     rtkit.enable = true;

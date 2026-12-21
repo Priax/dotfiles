@@ -5,6 +5,7 @@
     ./tablette.nix
     ./embarque.nix
     ./services.nix
+    ./applis.nix
   ];
 
   nixpkgs.hostPlatform = "x86_64-linux";

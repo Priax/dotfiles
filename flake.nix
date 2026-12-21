@@ -22,6 +22,7 @@
       myModules = [
         ./nix/scripts.nix
         ./nix/fcitx.nix
+        ./nix/kde.nix
       ];
       mkHome =
         {
@@ -96,7 +97,11 @@
               useGlobalPkgs = true;
               useUserPackages = true;
               backupFileExtension = "bak";
-              users.priax.imports = [ ./home.nix ] ++ myModules;
+              users.priax.imports = [
+                ./home.nix
+                ./nix/outils.nix
+              ]
+              ++ myModules;
             };
           }
         ];
