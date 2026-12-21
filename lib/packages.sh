@@ -32,7 +32,8 @@ dump() {
     rm -f "$err"
 }
 
-pkg_dnf() { dnf repoquery --userinstalled --leaves --qf '%{name}\n' | sort -u; }
+# Les kmod-* portent la version du noyau dans leur nom: akmod-* les reconstruit.
+pkg_dnf() { dnf repoquery --userinstalled --leaves --qf '%{name}\n' | grep -v '^kmod-' | sort -u; }
 pkg_dnf_repos() { dnf repolist --enabled | awk 'NR > 1 { print $1 }' | sort -u; }
 pkg_flatpak() { flatpak list --app --columns=application | sort -u; }
 pkg_pip() { pip list --user --not-required --format=freeze | cut -d= -f1; }
@@ -155,17 +156,23 @@ pkg_npm() {
     [[ -d $NPM_CONFIG_PREFIX/lib ]] || return 0
 
     "$npm" ls -g --depth=0 --json | python3 -I -c '
-import json, sys
+import json, subprocess, sys
 
+npm = sys.argv[1]
 deps = json.load(sys.stdin).get("dependencies", {})
+
+def latest(name):
+    out = subprocess.run([npm, "view", name, "dist-tags.latest"], capture_output=True, text=True)
+    return out.stdout.strip()
 
 for name, info in sorted(deps.items()):
     if name == "npm":
         continue
 
     version = info.get("version", "")
-    print(f"{name}@{version}" if "-" in version else name)
-'
+    pinned = "-" in version and version != latest(name)
+    print(f"{name}@{version}" if pinned else name)
+' "$npm"
 }
 
 export_packages() {

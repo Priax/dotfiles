@@ -2,7 +2,7 @@
 corepack
 depcheck
 lighthouse
-ngrok@5.0.0-beta.2
+ngrok
 npm-check-updates
 pm2
 wrangler
