@@ -31,7 +31,7 @@ dot pull       # git pull, puis repo → machine et plugins nvim
 dot upgrade    # met tout à jour
 dot clean      # fait de la place
 dot defaults   # macOS: réglages système (aussi lancé par dot install)
-dot tablette   # Linux: correctif de la télécommande XP-Pen, à relancer après un nouveau noyau
+dot tablette   # Fedora: correctif de la télécommande XP-Pen, à relancer après un nouveau noyau
                # si elle ne marche plus
 ```
 
@@ -67,7 +67,9 @@ si quelque chose ressort.
 ## Le manifest
 
 - Suivre un nouveau fichier: l'ajouter au manifest, puis `dot push`.
-- Fichier propre à un OS: `# linux` ou `# macos` en fin de ligne.
+- Fichier propre à un OS: `# linux` ou `# macos` en fin de ligne; à une distribution: `# fedora`
+  ou `# nixos`. Sous NixOS, `dot` saute dnf, SELinux, l'installation de Nix et `dot tablette`, et
+  `dot pull`/`dot upgrade` lancent `nixos-rebuild switch` à la place de `home-manager switch`.
 - Fichier du repo posé ailleurs sur une machine: `destination < source`.
 - Fichier du profil Firefox: `firefox:chemin`, le dossier du profil est retrouvé dans `profiles.ini`.
 - Un fichier géré par home-manager ne doit pas être dans le manifest: les deux se battraient.

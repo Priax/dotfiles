@@ -1,4 +1,5 @@
 # « # linux » ou « # macos » en fin de ligne: entrée ignorée sur l'autre OS.
+# « # fedora » ou « # nixos »: entrée propre à cette distribution (NixOS gère le reste par sa config).
 # « destination < source »: même fichier du repo, posé ailleurs sur cette machine.
 
 ~/.bashrc
@@ -17,7 +18,7 @@
 
 ~/.config/kcminputrc        # linux
 ~/.config/autostart/org.kde.kalendarac.desktop  # linux
-~/src/hid-bpf-ack05/        # linux
+~/src/hid-bpf-ack05/        # fedora
 ~/.config/kitty/kitty.conf
 ~/.config/kitty/current-theme.conf
 ~/.config/kitty/macos.conf
@@ -27,15 +28,15 @@
 ~/.config/fcitx5/config    # linux
 
 ~/.config/pipewire/pipewire.conf.d/60-echo-cancel.conf  # linux
-~/.local/bin/stack  # linux
-~/.local/bin/stack-ghc-snapshot  # linux
+~/.local/bin/stack  # fedora
+~/.local/bin/stack-ghc-snapshot  # fedora
 
-/etc/docker/daemon.json  # linux
+/etc/docker/daemon.json  # fedora
 
-/var/lib/pgsql/data/postgresql.conf  # linux
-/var/lib/pgsql/data/postgresql.auto.conf  # linux
-/var/lib/pgsql/data/pg_hba.conf  # linux
-/var/lib/pgsql/data/pg_ident.conf  # linux
+/var/lib/pgsql/data/postgresql.conf  # fedora
+/var/lib/pgsql/data/postgresql.auto.conf  # fedora
+/var/lib/pgsql/data/pg_hba.conf  # fedora
+/var/lib/pgsql/data/pg_ident.conf  # fedora
 
 firefox:chrome/
 firefox:user.js

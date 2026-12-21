@@ -10,7 +10,7 @@
 #   dot upgrade   met tout à jour: paquets, toolchains, outils, police, nvim
 #   dot clean     retire paquets inutilisés et caches
 #   dot defaults  macOS: réglages système de packages/macos/defaults.sh
-#   dot tablette  Linux: compile et installe le correctif de la télécommande XP-Pen ACK05
+#   dot tablette  Fedora: compile et installe le correctif de la télécommande XP-Pen ACK05
 
 set -euo pipefail
 
@@ -28,9 +28,10 @@ BACKUP_DIR="$HOME/dotfiles_backup/$(date +%Y%m%d_%H%M%S)"
 EXCLUDES=('*.bak' '*.save' '*.swp' '.git' 'fish_variables' 'vmlinux.h' '*.bpf.o' '__pycache__')
 
 case "$(uname -s)" in
-Darwin) OS=macos ;;
-*) OS=linux ;;
+Darwin) OS=macos DISTRO=macos ;;
+*) OS=linux DISTRO=fedora ;;
 esac
+[[ -e /etc/NIXOS ]] && DISTRO=nixos
 
 PKG_DIR="$REPO_DIR/packages/$OS"
 

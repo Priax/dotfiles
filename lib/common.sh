@@ -126,9 +126,10 @@ entries() {
             tag="$(trim "${line#*#}")"
         fi
 
-        if [[ ($tag == linux || $tag == macos) && $tag != "$OS" ]]; then
-            continue
-        fi
+        case $tag in
+        linux | macos) [[ $tag == "$OS" ]] || continue ;;
+        fedora | nixos) [[ $tag == "$DISTRO" ]] || continue ;;
+        esac
 
         line="$(trim "${line%%#*}")"
         [[ -n $line ]] || continue

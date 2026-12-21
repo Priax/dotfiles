@@ -237,9 +237,9 @@ install_npm_packages() {
 install_packages() {
     local d="$PKG_DIR"
 
-    install_dnf_repos
+    have dnf && install_dnf_repos
 
-    if [[ -s $d/dnf.txt ]] && ask "Installer les paquets dnf ($(line_count "$d/dnf.txt")) ?"; then
+    if [[ -s $d/dnf.txt ]] && have dnf && ask "Installer les paquets dnf ($(line_count "$d/dnf.txt")) ?"; then
         xargs -a "$d/dnf.txt" sudo dnf install -y --skip-unavailable
     fi
 
@@ -271,7 +271,7 @@ in_group() {
 }
 
 setup_groups() {
-    [[ $OS == linux ]] || return 0
+    [[ $DISTRO == fedora ]] || return 0
 
     local missing=()
     local g

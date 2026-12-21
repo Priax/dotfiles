@@ -186,8 +186,14 @@ clean_system_macos() {
 }
 
 clean_system_linux() {
-    sudo dnf autoremove || true
-    sudo dnf clean all || true
+    if [[ $DISTRO == nixos ]]; then
+        if ask "Supprimer les générations NixOS de plus de 14 jours (plus de retour en arrière vers elles) ?"; then
+            sudo nix-collect-garbage --delete-older-than 14d || true
+        fi
+    else
+        sudo dnf autoremove || true
+        sudo dnf clean all || true
+    fi
 
     if have flatpak; then
         flatpak uninstall --unused -y || true

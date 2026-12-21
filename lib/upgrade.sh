@@ -63,7 +63,7 @@ upgrade_system() {
 
     if [[ $OS == macos ]]; then
         { brew update && brew upgrade; } || fail "  échec de brew upgrade"
-    else
+    elif [[ $DISTRO == fedora ]]; then
         sudo dnf upgrade --refresh || fail "  dnf: mise à jour interrompue"
 
         if have flatpak; then
@@ -146,7 +146,7 @@ clean_go_toolchains() {
 }
 
 new_kernel_installed() {
-    [[ $OS == linux ]] || return 1
+    [[ $DISTRO == fedora ]] || return 1
     [[ -f /etc/udev-hid-bpf/0010-XPPen__ACK05.bpf.o ]] || return 1
 
     local newest

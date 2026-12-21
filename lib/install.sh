@@ -100,6 +100,11 @@ install_deno() {
 }
 
 install_tools() {
+    if [[ $DISTRO == nixos ]]; then
+        have rustup && install_rust_toolchains
+        return 0
+    fi
+
     info "Outils hors gestionnaire de paquets..."
 
     install_rust
@@ -231,10 +236,13 @@ install_base() {
 
         brew install git rsync bash fish neovim gitleaks
         brew install --cask kitty font-jetbrains-mono-nerd-font
-    else
+    elif [[ $DISTRO == fedora ]]; then
         sudo dnf install -y git rsync fish neovim gitleaks
         install_kitty
         install_nerd_font
+    else
+        install_nerd_font
+        return
     fi
 
     install_nvim_deps
@@ -276,7 +284,7 @@ build_xppen_fix() {
 }
 
 cmd_tablette() {
-    [[ $OS == linux ]] || die "dot tablette: Linux seulement"
+    [[ $DISTRO == fedora ]] || die "dot tablette: Fedora seulement (sous NixOS: nixos/faith/tablette.nix)"
     [[ -f $XPPEN_DIR/Makefile ]] || die "$(pretty "$XPPEN_DIR") absent: « dot apply » d'abord"
 
     info "Correctif de la télécommande XP-Pen (noyau $(uname -r))..."
@@ -312,6 +320,7 @@ login_shell() {
 }
 
 switch_to_fish() {
+    [[ $DISTRO == nixos ]] && return 0
     [[ $(login_shell) == */fish ]] && return 0
     ask "Passer à fish comme shell par défaut ?" || return 0
 
@@ -354,6 +363,13 @@ install_nix() {
 }
 
 hm_switch() {
+    if [[ $DISTRO == nixos ]]; then
+        info "nixos-rebuild switch (système et home-manager)..."
+        sudo nixos-rebuild switch --flake "$REPO_DIR#$(hostname -s)" ||
+            fail "  échec de nixos-rebuild (une config $(hostname -s) existe-t-elle dans flake.nix ?)"
+        return 0
+    fi
+
     local nix
     nix="$(nix_bin)" || return 0
 
@@ -367,6 +383,11 @@ hm_switch() {
 }
 
 setup_home_manager() {
+    if [[ $DISTRO == nixos ]]; then
+        hm_switch
+        return 0
+    fi
+
     if ! install_nix; then
         fail "  échec de l'installation de Nix, home-manager non lancé"
         return 0
@@ -416,7 +437,7 @@ cmd_install() {
         cmd_defaults
     fi
 
-    if [[ $OS == linux && -f $XPPEN_DIR/Makefile ]] && ask "Installer le correctif de la télécommande XP-Pen ?"; then
+    if [[ $DISTRO == fedora && -f $XPPEN_DIR/Makefile ]] && ask "Installer le correctif de la télécommande XP-Pen ?"; then
         cmd_tablette
     fi
 

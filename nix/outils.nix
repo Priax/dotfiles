@@ -17,6 +17,13 @@
     jq
     man-pages
 
+    # Dépendances de la config nvim (voir install_nvim_deps de dot)
+    go
+    tree-sitter
+    imagemagick
+    ffmpeg
+    wl-clipboard
+
     alsa-utils
     autoconf-archive
     awscli2
