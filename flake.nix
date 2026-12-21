@@ -5,10 +5,19 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    zephyr-nix = {
+      url = "github:nix-community/zephyr-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
-    { nixpkgs, home-manager, ... }:
+    {
+      nixpkgs,
+      home-manager,
+      zephyr-nix,
+      ...
+    }:
     let
       mkHome =
         {
@@ -49,6 +58,24 @@
           homeDirectory = "/Users/priax";
         };
       };
+      devShells.x86_64-linux.zephyr =
+        let
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+          zephyr = zephyr-nix.packages.x86_64-linux;
+        in
+        pkgs.mkShell {
+          packages = [
+            (zephyr.sdk.override { targets = [ "arm-zephyr-eabi" ]; })
+            zephyr.pythonEnv
+            zephyr.hosttools-nix
+            pkgs.cmake
+            pkgs.ninja
+          ];
+          shellHook = ''
+            export ZEPHYR_BASE=$HOME/zephyrproject/zephyr
+          '';
+        };
+
       packages.x86_64-linux.udev-hid-bpf =
         nixpkgs.legacyPackages.x86_64-linux.callPackage ./nix/pkgs/udev-hid-bpf.nix
           { };

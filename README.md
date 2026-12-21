@@ -13,9 +13,12 @@ home/        copie de ~           (ex: home/.config/fish/config.fish)
 system/      copie de /, en sudo  (ex: system/etc/docker/daemon.json)
 firefox/     copie du profil Firefox par défaut (ex: firefox/chrome/userChrome.css)
 packages/    listes de paquets: linux/ (dnf, flatpak…), macos/ (brew…)
-flake.nix    les configs home-manager, une par machine (priax@faith, priax@sylvestre)
+flake.nix    les configs home-manager (priax@faith, priax@sylvestre), la config NixOS, le
+             devShell zephyr et les paquets maison
 home.nix     le module commun, qui importe ceux de nix/
-nix/         fonts, packages, nix (nix.conf), scripts (Linux: fl, krita-bureau)
+nix/         fonts, packages, nix (nix.conf), scripts (Linux: fl, krita-bureau), fcitx,
+             pkgs/ (paquets maison: udev-hid-bpf, correctif hid-bpf-ack05)
+nixos/       la config NixOS de faith, en préparation (testée en VM)
 ```
 
 ## Utilisation
@@ -78,7 +81,13 @@ home-manager gère:
 - les paquets de `nix/packages.nix`: nil, nixfmt, statix (Nix dans nvim), lazygit, ripgrep, fd,
   shellcheck;
 - sur Linux, `fl` et `krita-bureau` (sources dans `home/.local/bin/`), et le `.desktop` du
-  raccourci Krita.
+  raccourci Krita;
+- sur Linux, fcitx5 comme méthode de saisie de KWin (la seule clé `InputMethod` de `kwinrc`),
+  et sur Fedora l'autostart d'imsettings masqué (il ne gère pas Plasma).
+
+Le devShell `zephyr` (zephyr-nix) apporte le SDK Zephyr (cible ARM), west, cmake, ninja et
+openocd, avec `ZEPHYR_BASE` sur `~/zephyrproject/zephyr`:
+`nix develop ~/delivery/dotfiles#zephyr -c fish`.
 
 ```sh
 home-manager build    # vérifie sans rien activer
