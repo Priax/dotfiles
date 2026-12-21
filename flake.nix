@@ -19,6 +19,10 @@
       ...
     }:
     let
+      myModules = [
+        ./nix/scripts.nix
+        ./nix/fcitx.nix
+      ];
       mkHome =
         {
           system,
@@ -46,10 +50,7 @@
           system = "x86_64-linux";
           username = "priax";
           homeDirectory = "/home/priax";
-          extraModules = [
-            ./nix/scripts.nix
-            ./nix/fcitx.nix
-          ];
+          extraModules = myModules;
           genericLinux = true;
         };
         "priax@sylvestre" = mkHome {
@@ -87,7 +88,18 @@
           };
 
       nixosConfigurations.faith = nixpkgs.lib.nixosSystem {
-        modules = [ ./nixos/faith/configuration.nix ];
+        modules = [
+          ./nixos/faith/configuration.nix
+          home-manager.nixosModules.home-manager
+          {
+            home-manager = {
+              useGlobalPkgs = true;
+              useUserPackages = true;
+              backupFileExtension = "bak";
+              users.priax.imports = [ ./home.nix ] ++ myModules;
+            };
+          }
+        ];
       };
     };
 }

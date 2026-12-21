@@ -35,6 +35,25 @@
       addons = [
         pkgs.qt6Packages.fcitx5-chinese-addons
       ];
+      settings.inputMethod = {
+        GroupOrder = {
+          "0" = "Groupe 2";
+          "1" = "Groupe 1";
+        };
+        "Groups/0" = {
+          Name = "Groupe 2";
+          "Default Layout" = "fr-oss";
+          DefaultIM = "pinyin";
+        };
+        "Groups/0/Items/0".Name = "keyboard-fr-oss";
+        "Groups/0/Items/1".Name = "pinyin";
+        "Groups/1" = {
+          Name = "Groupe 1";
+          "Default Layout" = "us";
+          DefaultIM = "keyboard-us";
+        };
+        "Groups/1/Items/0".Name = "keyboard-us";
+      };
     };
   };
   nix.settings.experimental-features = [
@@ -44,5 +63,6 @@
   virtualisation.vmVariant.virtualisation = {
     memorySize = 4096;
     cores = 4;
+    qemu.options = [ "-display gtk,zoom-to-fit=on" ];
   };
 }

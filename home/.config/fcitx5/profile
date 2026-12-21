@@ -32,22 +32,7 @@ Name=pinyin
 # Layout
 # Layout=
 
-[Groups/2]
-# Group Name
-Name="Groupe 3"
-# Layout
-Default Layout=cn
-# Default Input Method
-DefaultIM=keyboard-cn
-
-[Groups/2/Items/0]
-# Name
-Name=keyboard-cn
-# Layout
-# Layout=
-
 [GroupOrder]
 0="Groupe 2"
-1="Groupe 3"
-2="Groupe 1"
+1="Groupe 1"
 
