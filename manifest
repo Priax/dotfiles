@@ -2,26 +2,13 @@
 # « # fedora » ou « # nixos »: entrée propre à cette distribution (NixOS gère le reste par sa config).
 # « destination < source »: même fichier du repo, posé ailleurs sur cette machine.
 
-~/.bashrc
-~/.bash_profile
-~/.profile
-~/.zprofile                # macos
-~/.zshenv                  # macos
-~/.config/env.sh
-
-~/.gitconfig
-# voir ensure_ssh_include dans dot
-~/.config/ssh/common.conf
-
 ~/.config/kcminputrc        # linux
-~/.config/autostart/org.kde.kalendarac.desktop  # linux
 ~/src/hid-bpf-ack05/        # fedora
 
 ~/.config/mimeapps.list    # linux
 ~/.config/fcitx5/profile   # linux
 ~/.config/fcitx5/config    # linux
 
-~/.config/pipewire/pipewire.conf.d/60-echo-cancel.conf  # linux
 ~/.local/bin/stack  # fedora
 ~/.local/bin/stack-ghc-snapshot  # fedora
 

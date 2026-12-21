@@ -25,7 +25,10 @@ return {
                 cssls = {},
                 marksman = {},
                 biome = { enabled = false },
-                nil_ls = { mason = false },
+                nil_ls = {
+                    mason = false,
+                    settings = { ["nil"] = { nix = { flake = { autoArchive = true } } } },
+                },
                 eslint = {
                     before_init = function(params, config)
                         if eslint_default.before_init then

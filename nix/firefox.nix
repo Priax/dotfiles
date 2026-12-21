@@ -1,7 +1,7 @@
-{ config, ... }:
+{ config, dotfiles, ... }:
 
 let
-  repo = "${config.home.homeDirectory}/delivery/dotfiles/firefox";
+  repo = "${dotfiles}/firefox";
   profil = ".mozilla/firefox/6mjqrltg.default-release";
 in
 {

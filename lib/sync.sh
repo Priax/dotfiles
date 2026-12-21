@@ -243,37 +243,12 @@ apply_one() {
     printf '  %s\n' "$(pretty "$sys")"
 }
 
-SSH_CONFIG="$HOME/.ssh/config"
-SSH_INCLUDE='Include ~/.config/ssh/common.conf'
-
-has_ssh_include() { grep -qxF "$SSH_INCLUDE" "$SSH_CONFIG" 2>/dev/null; }
-
-ensure_ssh_include() {
-    [[ -f $HOME/.config/ssh/common.conf ]] || return 0
-    has_ssh_include && return
-
-    mkdir -p "$HOME/.ssh"
-
-    if [[ -f $SSH_CONFIG ]]; then
-        backup_one "$SSH_CONFIG"
-        {
-            printf '%s\n\n' "$SSH_INCLUDE"
-            cat "$SSH_CONFIG"
-        } >"$SSH_CONFIG.tmp"
-        mv "$SSH_CONFIG.tmp" "$SSH_CONFIG"
-    else
-        printf '%s\n' "$SSH_INCLUDE" >"$SSH_CONFIG"
-    fi
-
-    printf '  %s\n' "$(pretty "$SSH_CONFIG") (Include de ~/.config/ssh/common.conf)"
-}
-
 fix_ssh_permissions() {
     [[ -d $HOME/.ssh ]] || return 0
 
     chmod 700 "$HOME/.ssh"
-    if [[ -f $HOME/.ssh/config ]]; then
-        chmod 600 "$HOME/.ssh/config"
+    if [[ -f $HOME/.ssh/hosts ]]; then
+        chmod 600 "$HOME/.ssh/hosts"
     fi
 }
 
@@ -285,7 +260,6 @@ cmd_apply() {
         apply_one "$sys" "$repo"
     done < <(entries)
 
-    ensure_ssh_include
     fix_ssh_permissions
 
     if [[ $OS == linux ]]; then
@@ -372,12 +346,6 @@ cmd_status() {
     while IFS=$'\t' read -r sys repo; do
         print_state "$sys" "$(entry_state "$sys" "$repo")"
     done < <(entries)
-
-    if has_ssh_include; then
-        print_state "$SSH_CONFIG" "${GREEN}ok"
-    else
-        print_state "$SSH_CONFIG" "${YELLOW}Include manquant (dot apply)"
-    fi
 }
 
 cmd_diff() {

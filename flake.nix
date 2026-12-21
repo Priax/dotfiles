@@ -38,6 +38,7 @@
         }:
         home-manager.lib.homeManagerConfiguration {
           pkgs = nixpkgs.legacyPackages.${system};
+          extraSpecialArgs.dotfiles = "${homeDirectory}/delivery/dotfiles";
           modules = [
             ./home.nix
             {
@@ -80,6 +81,7 @@
             export ZEPHYR_BASE=$HOME/zephyrproject/zephyr
           '';
         };
+      formatter.${system} = pkgs.nixfmt-tree;
 
       packages.${system} = {
         udev-hid-bpf = pkgs.callPackage ./nix/pkgs/udev-hid-bpf.nix { };
@@ -97,6 +99,7 @@
               useGlobalPkgs = true;
               useUserPackages = true;
               backupFileExtension = "bak";
+              extraSpecialArgs.dotfiles = "/home/priax/delivery/dotfiles";
               users.priax.imports = [
                 ./home.nix
                 ./nix/outils.nix

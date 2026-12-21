@@ -416,8 +416,8 @@ final_hints() {
         info "Pas de clé SSH: copie ~/.ssh depuis l'ancienne machine, sinon « dot push » ne pourra pas pousser."
     fi
 
-    if [[ $OS == macos && ! -f $HOME/.gitconfig.local ]]; then
-        info "Pas de ~/.gitconfig.local: à recréer pour git-lfs (non suivi par dotfiles)."
+    if [[ $OS == macos && ! -f $HOME/.gitconfig ]]; then
+        info "Pas de ~/.gitconfig: « git lfs install » pour git-lfs (non suivi par dotfiles)."
     fi
 }
 

@@ -129,7 +129,7 @@ Même commande sur Fedora et macOS (sur Mac, Homebrew est installé d'abord). Av
 - par leur script officiel: Rust (les toolchains de `rustup.txt`), Haskell via ghcup (+ cabal-fmt
   si on veut), fnm et la dernière LTS de Node, Deno, et kitty sur Linux;
 - les paquets npm globaux de `npm-global.txt`, dans `~/.local` (sans sudo, voir
-  `NPM_CONFIG_PREFIX` dans `~/.config/env.sh`);
+  `NPM_CONFIG_PREFIX` dans `nix/shell.nix`);
 - les dépôts dnf de `dnf-repos.txt` (RPM Fusion, docker-ce, pgAdmin4), puis les paquets de
   `packages/<os>/`, après confirmation;
 - sur Linux, l'ajout au groupe `pipewire` pour l'audio temps réel (après reconnexion,
@@ -140,10 +140,11 @@ Pour vérifier nvim ensuite: `:checkhealth configs`.
 
 Pas suivi, à refaire à la main:
 
-- les clés SSH et les blocs `Host` de `~/.ssh/config` (les réglages communs sont dans
-  `~/.config/ssh/common.conf`, inclus par `dot apply`);
+- les clés SSH et les blocs `Host`, dans `~/.ssh/hosts` (inclus par le `~/.ssh/config` de
+  `nix/ssh.nix`);
 - les clés GPG: copier `~/.gnupg`, ou `gpg --export-secret-keys` puis `gpg --import`;
-- `~/.gitconfig.local`, pour ce qui est propre à une machine (git-lfs sur le Mac).
+- `~/.gitconfig`, pour ce qui est propre à une machine (git-lfs sur le Mac): la config commune est
+  dans `nix/git.nix`, et git lit `~/.gitconfig` après elle.
 - la touche du raccourci KDE qui amène Krita sur le bureau 4 (Linux). La commande « Ouvrir /
   Bouger sur Krita » est posée par home-manager: Paramètres système → Clavier → Raccourcis, lui
   donner <kbd>Meta+Ctrl+Alt+K</kbd>. Le bouton de la télécommande qui envoie ce raccourci est

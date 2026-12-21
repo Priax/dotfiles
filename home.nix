@@ -1,13 +1,16 @@
-{ config, ... }:
+{ config, dotfiles, ... }:
 
 let
-  dot = "${config.home.homeDirectory}/delivery/dotfiles/home";
+  dot = "${dotfiles}/home";
 in
 {
   imports = [
     ./nix/fonts.nix
     ./nix/packages.nix
     ./nix/nix.nix
+    ./nix/git.nix
+    ./nix/ssh.nix
+    ./nix/shell.nix
   ];
 
   home = {

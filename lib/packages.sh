@@ -133,8 +133,6 @@ pkg_rustup() {
     done
 }
 
-# Paquets npm globaux: installés avec le npm du système
-# Dans ~/.local comme le veut ~/.config/env.sh.
 export NPM_CONFIG_PREFIX="${NPM_CONFIG_PREFIX:-$HOME/.local}"
 
 system_npm() {
