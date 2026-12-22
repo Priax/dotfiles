@@ -72,7 +72,10 @@
     virtualisation = {
       memorySize = 4096;
       cores = 4;
-      qemu.options = [ "-display gtk,zoom-to-fit=on" ];
+      qemu.options = [
+        "-device virtio-vga-gl"
+        "-display gtk,gl=on,zoom-to-fit=on"
+      ];
     };
     users.users.priax.initialPassword = "tempo";
   };

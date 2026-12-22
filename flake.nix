@@ -109,5 +109,8 @@
           }
         ];
       };
+      nixosConfigurations.essai = nixpkgs.lib.nixosSystem {
+        modules = [ ./nixos/essai-hyprland.nix ];
+      };
     };
 }
