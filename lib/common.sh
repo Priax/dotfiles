@@ -41,16 +41,6 @@ trim() {
     printf '%s' "$s"
 }
 
-firefox_roots() {
-    if [[ $OS == macos ]]; then
-        echo "$HOME/Library/Application Support/Firefox"
-    else
-        echo "$HOME/.mozilla/firefox"
-        echo "$HOME/.config/mozilla/firefox"
-        echo "$HOME/.var/app/org.mozilla.firefox/.mozilla/firefox"
-    fi
-}
-
 installed_profile() {
     awk -F= '
         /^\[/                                  { section = $0 }
@@ -79,29 +69,23 @@ default_profile() {
 }
 
 firefox_profile() {
-    local root ini path
+    local root="$HOME/Library/Application Support/Firefox"
+    local ini="$root/profiles.ini"
+    local path
 
-    while IFS= read -r root; do
-        ini="$root/profiles.ini"
-        [[ -f $ini ]] || continue
+    [[ -f $ini ]] || return 1
 
-        path="$(installed_profile "$ini")"
-        if [[ -z $path ]]; then
-            path="$(default_profile "$ini")"
-        fi
-        [[ -n $path ]] || continue
+    path="$(installed_profile "$ini")"
+    if [[ -z $path ]]; then
+        path="$(default_profile "$ini")"
+    fi
+    [[ -n $path ]] || return 1
 
-        if [[ $path != /* ]]; then
-            path="$root/$path"
-        fi
+    if [[ $path != /* ]]; then
+        path="$root/$path"
+    fi
 
-        if [[ -d $path ]]; then
-            echo "$path"
-            return
-        fi
-    done < <(firefox_roots)
-
-    return 1
+    [[ -d $path ]] && echo "$path"
 }
 
 repo_path() {
@@ -135,12 +119,7 @@ entries() {
         [[ -n $line ]] || continue
 
         dest="$line"
-        src="$line"
-        if [[ $line == *" < "* ]]; then
-            dest="$(trim "${line%% < *}")"
-            src="$(trim "${line#* < }")"
-        fi
-        src="$(repo_path "$src")"
+        src="$(repo_path "$line")"
 
         case $dest in
         "~/"*)

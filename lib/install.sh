@@ -142,7 +142,6 @@ setup_dnf_repos() {
     local rpmfusion="https://mirrors.rpmfusion.org"
     local docker_repo="https://download.docker.com/linux/fedora/docker-ce.repo"
     local gh_repo="https://cli.github.com/packages/rpm/gh-cli.repo"
-    local pgadmin_repo="https://ftp.postgresql.org/pub/pgadmin/pgadmin4/yum/pgadmin4-fedora-repo-2-1.noarch.rpm"
 
     if grep -q '^rpmfusion-free' "$list"; then
         sudo dnf install -y "$rpmfusion/free/fedora/rpmfusion-free-release-$fedora.noarch.rpm" ||
@@ -162,10 +161,6 @@ setup_dnf_repos() {
     if grep -q '^gh-cli' "$list" && [[ ! -f /etc/yum.repos.d/gh-cli.repo ]]; then
         sudo dnf config-manager addrepo --from-repofile="$gh_repo" ||
             fail "  échec du dépôt gh-cli"
-    fi
-
-    if grep -q '^pgAdmin4' "$list"; then
-        sudo dnf install -y "$pgadmin_repo" || fail "  échec du dépôt pgAdmin4"
     fi
 
     return 0
@@ -400,6 +395,7 @@ setup_home_manager() {
         return 0
     }
 
+    mkdir -p "$HOME/.config"
     [[ -e $HOME/.config/home-manager ]] || ln -s "$REPO_DIR" "$HOME/.config/home-manager"
 
     hm_switch -b bak
@@ -430,6 +426,7 @@ cmd_install() {
 
     install_tools
     install_packages
+    cmd_apply
     setup_groups
 
     info "nvim (plugins, parsers, paquets Mason)..."

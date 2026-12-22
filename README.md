@@ -1,6 +1,6 @@
 # dotfiles
 
-Ma config sur Fedora et macOS: bash, fish, git, nvim, kitty, docker, postgresql…
+Ma config sur Fedora et macOS: bash, fish, git, nvim, kitty, docker…
 Synchronisée par `dot`, sauf une partie gérée par home-manager (Nix), voir [Nix](#nix).
 
 ## Organisation
@@ -16,7 +16,9 @@ packages/    listes de paquets: linux/ (dnf, flatpak…), macos/ (brew…)
 flake.nix    les configs home-manager (priax@faith, priax@sylvestre), la config NixOS, le
              devShell zephyr et les paquets maison
 home.nix     le module commun, qui importe ceux de nix/
-nix/         fonts, packages, nix (nix.conf), scripts (Linux: fl, krita-bureau), fcitx,
+nix/         partout: fonts, packages, nix (nix.conf), git, ssh, shell
+             Linux: scripts (fl, krita-bureau), fcitx, kde, firefox, veille-stages
+             NixOS seulement: outils
              pkgs/ (paquets maison: udev-hid-bpf, correctif hid-bpf-ack05)
 nixos/       la config NixOS de faith, en préparation (testée en VM)
 ```
@@ -25,7 +27,7 @@ nixos/       la config NixOS de faith, en préparation (testée en VM)
 
 ```sh
 dot status     # ce qui a changé
-dot diff fish  # le détail, filtré sur « fish »
+dot diff mime  # le détail, filtré sur « mime »
 dot push       # machine → repo, commit, push
 dot pull       # git pull, puis repo → machine et plugins nvim
 dot upgrade    # met tout à jour
@@ -41,8 +43,9 @@ nvim aux versions de `lazy-lock.json`, et les parsers et paquets Mason qui manqu
 
 `dot upgrade` met à jour les paquets système (dnf et flatpak, ou brew), kitty et
 JetBrainsMono Nerd Font, Rust et les outils cargo, Haskell (versions recommandées par ghcup), Node (dernière LTS
-via fnm), les paquets npm globaux, Deno, et dans nvim les plugins, parsers et paquets Mason. Si
-`lazy-lock.json` a changé, il faut ensuite faire `dot push`. Il ne touche pas à ce que gère Nix.
+via fnm), les paquets npm globaux, Deno, et dans nvim les plugins, parsers et paquets Mason. Il
+met aussi à jour `flake.lock`, puis lance `home-manager switch`. Si `lazy-lock.json` ou `flake.lock` a
+changé, il faut ensuite faire `dot push`.
 
 `dot clean` vide sans demander les caches, qui se re-téléchargent (dnf/brew, npm, yarn, pip, go,
 cargo, ghcup, miniatures, logs de nvim), et retire les plugins sortis de la config nvim. Pour le
@@ -57,7 +60,7 @@ reste, il montre ce qu'il compte supprimer et demande:
 
 Les dossiers du manifest sont copiés en miroir dans les deux sens: `dot apply` retire aussi de la
 machine ce qui n'est plus dans le repo (après sauvegarde), sauf les fichiers exclus comme
-`fish_variables`.
+`vmlinux.h`.
 
 Le repo est public. `dot push` annule le commit s'il trouve un secret (ses propres motifs, puis
 `gitleaks`). Il passe aussi à `shellcheck` les scripts (`dot`, `lib/`, `bootstrap.sh`, et dans
@@ -70,8 +73,8 @@ si quelque chose ressort.
 - Fichier propre à un OS: `# linux` ou `# macos` en fin de ligne; à une distribution: `# fedora`
   ou `# nixos`. Sous NixOS, `dot` saute dnf, SELinux, l'installation de Nix et `dot tablette`, et
   `dot pull`/`dot upgrade` lancent `nixos-rebuild switch` à la place de `home-manager switch`.
-- Fichier du repo posé ailleurs sur une machine: `destination < source`.
-- Fichier du profil Firefox: `firefox:chemin`, le dossier du profil est retrouvé dans `profiles.ini`.
+- Fichier du profil Firefox (Mac seulement): `firefox:chemin`, le dossier du profil est retrouvé
+  dans `profiles.ini`.
 - Un fichier géré par home-manager ne doit pas être dans le manifest: les deux se battraient.
 
 ## Nix
@@ -79,14 +82,17 @@ si quelque chose ressort.
 home-manager gère:
 
 - `.clang-format`, `.gdbinit`, `~/.config/git/ignore`, `~/.config/nix/nix.conf`;
+- git (`nix/git.nix`), ssh (`nix/ssh.nix`) et le shell (`nix/shell.nix`: variables, `PATH`, `.bashrc`,
+  et `.zprofile` et `.zshenv` sur Mac);
 - les polices Daydream et TexMaths;
 - les paquets de `nix/packages.nix`: nil, nixfmt, statix (Nix dans nvim), lazygit, ripgrep, fd,
   shellcheck;
 - sur Linux, `fl` et `krita-bureau` (sources dans `home/.local/bin/`), et le `.desktop` du
   raccourci Krita;
 - sur Linux, fcitx5 comme méthode de saisie de KWin (la seule clé `InputMethod` de `kwinrc`),
-  et sur Fedora l'autostart d'imsettings masqué (il ne gère pas Plasma).
-
+  et sur Fedora l'autostart d'imsettings masqué (il ne gère pas Plasma);
+- sur Linux, kitty comme terminal de KDE, l'autostart de kalendarac masqué et le micro anti-écho de
+  PipeWire (`nix/kde.nix`);
 - sur Linux, le service `veille-stages` (timer de 9 h, Python de Nix), et sur faith les liens
   `chrome/` et `user.js` du profil Firefox vers `firefox/` du repo;
 - les liens `~/.config/nvim`, `kitty` et `fish` vers le repo (`mkOutOfStoreSymlink`): les modifications
@@ -130,7 +136,7 @@ Même commande sur Fedora et macOS (sur Mac, Homebrew est installé d'abord). Av
   si on veut), fnm et la dernière LTS de Node, Deno, et kitty sur Linux;
 - les paquets npm globaux de `npm-global.txt`, dans `~/.local` (sans sudo, voir
   `NPM_CONFIG_PREFIX` dans `nix/shell.nix`);
-- les dépôts dnf de `dnf-repos.txt` (RPM Fusion, docker-ce, pgAdmin4), puis les paquets de
+- les dépôts dnf de `dnf-repos.txt` (RPM Fusion, docker-ce), puis les paquets de
   `packages/<os>/`, après confirmation;
 - sur Linux, l'ajout au groupe `pipewire` pour l'audio temps réel (après reconnexion,
   `ulimit -r` doit afficher 70).
@@ -160,7 +166,6 @@ Ni paquet ni installeur scriptable:
 - STM32CubeIDE
 - wrk
 - Vesktop
-- VirtualBox
 - Olympus
 - rouillo: binaire de la dernière release de github.com/Priax/Rouillo, dans `~/.local/bin`. Il se
   met à jour tout seul, donc il reste hors de Nix.

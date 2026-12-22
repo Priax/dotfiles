@@ -22,7 +22,7 @@ return {
     -- par le require("image") de l'aperçu des vidéos (configs/video_preview.lua)
     {
         "3rd/image.nvim",
-        ft = { "markdown", "vimwiki", "mdx" },
+        ft = { "markdown", "mdx" },
         event = { "BufReadPre *.png,*.jpg,*.jpeg,*.gif,*.webp,*.avif" },
         opts = {
             integrations = {
@@ -31,7 +31,7 @@ return {
                     clear_in_insert_mode = false,
                     download_remote_images = true,
                     only_render_image_at_cursor = false,
-                    filetypes = { "markdown", "vimwiki", "mdx" },
+                    filetypes = { "markdown", "mdx" },
                 },
             },
         },

@@ -36,7 +36,6 @@ dump() {
 pkg_dnf() { dnf repoquery --userinstalled --leaves --qf '%{name}\n' | grep -v '^kmod-' | sort -u; }
 pkg_dnf_repos() { dnf repolist --enabled | awk 'NR > 1 { print $1 }' | sort -u; }
 pkg_flatpak() { flatpak list --app --columns=application | sort -u; }
-pkg_pip() { pip list --user --not-required --format=freeze | cut -d= -f1; }
 pkg_brew() { brew leaves --installed-on-request; }
 pkg_brew_cask() { brew list --cask -1; }
 
@@ -195,9 +194,6 @@ export_packages() {
     if have cargo; then
         dump "$d/cargo.txt" pkg_cargo
     fi
-    if have pip; then
-        dump "$d/pip.txt" pkg_pip
-    fi
     if have rustup; then
         dump "$d/rustup.txt" pkg_rustup
     fi
@@ -216,7 +212,7 @@ install_dnf_repos() {
     tr '\n' ' ' <"$list"
     echo
 
-    if ask "Ajouter ceux qu'on sait configurer (RPM Fusion, docker-ce, gh-cli, pgAdmin4) ?"; then
+    if ask "Ajouter ceux qu'on sait configurer (RPM Fusion, docker-ce, gh-cli) ?"; then
         setup_dnf_repos "$list"
     else
         info "Les paquets venant de dépôts non configurés seront ignorés."
@@ -241,15 +237,19 @@ install_npm_packages() {
 
 install_packages() {
     local d="$PKG_DIR"
+    local flathub_repo="https://dl.flathub.org/repo/flathub.flatpakrepo"
 
     have dnf && install_dnf_repos
 
     if [[ -s $d/dnf.txt ]] && have dnf && ask "Installer les paquets dnf ($(line_count "$d/dnf.txt")) ?"; then
-        xargs -a "$d/dnf.txt" sudo dnf install -y --skip-unavailable
+        xargs -a "$d/dnf.txt" sudo dnf install -y --skip-unavailable || fail "  échec des paquets dnf"
     fi
 
     if [[ -s $d/flatpak.txt ]] && have flatpak && ask "Installer les flatpaks ?"; then
-        xargs -a "$d/flatpak.txt" flatpak install -y flathub
+        {
+            sudo flatpak remote-add --if-not-exists flathub "$flathub_repo" &&
+                xargs -a "$d/flatpak.txt" flatpak install -y flathub
+        } || fail "  échec des flatpaks"
     fi
 
     if [[ -s $d/brew.txt ]] && have brew && ask "Installer les paquets brew ($(line_count "$d/brew.txt")) ?"; then
@@ -265,10 +265,6 @@ install_packages() {
     fi
 
     install_npm_packages
-
-    if [[ -s $d/pip.txt ]] && have pip && ask "Installer les paquets pip (--user) ?"; then
-        xargs pip install --user <"$d/pip.txt" || true
-    fi
 }
 
 in_group() {

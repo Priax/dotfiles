@@ -25,7 +25,7 @@ MANIFEST="$REPO_DIR/manifest"
 BACKUP_DIR="$HOME/dotfiles_backup/$(date +%Y%m%d_%H%M%S)"
 
 # vmlinux.h et *.bpf.o sont générés par « dot tablette »
-EXCLUDES=('*.bak' '*.save' '*.swp' '.git' 'fish_variables' 'vmlinux.h' '*.bpf.o' '__pycache__')
+EXCLUDES=('*.bak' '*.save' '*.swp' '.git' 'vmlinux.h' '*.bpf.o' '__pycache__')
 
 case "$(uname -s)" in
 Darwin) OS=macos DISTRO=macos ;;

@@ -6,7 +6,6 @@
       enable = true;
       daemon.settings = {
         dns = [
-          "10.64.0.1"
           "8.8.8.8"
           "8.8.4.4"
         ];

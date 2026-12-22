@@ -263,7 +263,7 @@ cmd_apply() {
     fix_ssh_permissions
 
     if [[ $OS == linux ]]; then
-        ok "Terminé. Pense à redémarrer docker/postgresql si leur config a changé."
+        ok "Terminé. Pense à redémarrer docker si sa config a changé."
     else
         ok "Terminé."
     fi
