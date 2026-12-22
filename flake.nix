@@ -25,7 +25,6 @@
         ./nix/scripts.nix
         ./nix/fcitx.nix
         ./nix/kde.nix
-        ./nix/veille-stages.nix
         ./nix/firefox.nix
       ];
       mkHome =

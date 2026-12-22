@@ -112,7 +112,7 @@ check_scripts() {
         return 0
     fi
 
-    local scripts=(dot bootstrap.sh home/.local/bin/{fl,krita-bureau,stack,stack-ghc-snapshot})
+    local scripts=(dot bootstrap.sh home/.local/bin/{fl,krita-bureau,sauvegarde,stack,stack-ghc-snapshot})
 
     (cd "$REPO_DIR" && shellcheck -x "${scripts[@]}") && return 0
 

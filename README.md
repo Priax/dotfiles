@@ -17,7 +17,7 @@ flake.nix    les configs home-manager (priax@faith, priax@sylvestre), la config 
              devShell zephyr et les paquets maison
 home.nix     le module commun, qui importe ceux de nix/
 nix/         partout: fonts, packages, nix (nix.conf), git, ssh, shell
-             Linux: scripts (fl, krita-bureau), fcitx, kde, firefox, veille-stages
+             Linux: scripts (fl, krita-bureau, sauvegarde), fcitx, kde, firefox
              NixOS seulement: outils
              pkgs/ (paquets maison: udev-hid-bpf, correctif hid-bpf-ack05)
 nixos/       la config NixOS de faith, en préparation (testée en VM)
@@ -64,7 +64,7 @@ machine ce qui n'est plus dans le repo (après sauvegarde), sauf les fichiers ex
 
 Le repo est public. `dot push` annule le commit s'il trouve un secret (ses propres motifs, puis
 `gitleaks`). Il passe aussi à `shellcheck` les scripts (`dot`, `lib/`, `bootstrap.sh`, et dans
-`home/.local/bin/`: `fl`, `krita-bureau`, `stack`, `stack-ghc-snapshot`) et demande confirmation
+`home/.local/bin/`: `fl`, `krita-bureau`, `sauvegarde`, `stack`, `stack-ghc-snapshot`) et demande confirmation
 si quelque chose ressort.
 
 ## Le manifest
@@ -87,14 +87,14 @@ home-manager gère:
 - les polices Daydream et TexMaths;
 - les paquets de `nix/packages.nix`: nil, nixfmt, statix (Nix dans nvim), lazygit, ripgrep, fd,
   shellcheck;
-- sur Linux, `fl` et `krita-bureau` (sources dans `home/.local/bin/`), et le `.desktop` du
+- sur Linux, `fl`, `krita-bureau` et `sauvegarde` (sources dans `home/.local/bin/`), et le `.desktop` du
   raccourci Krita;
 - sur Linux, fcitx5 comme méthode de saisie de KWin (la seule clé `InputMethod` de `kwinrc`),
   et sur Fedora l'autostart d'imsettings masqué (il ne gère pas Plasma);
 - sur Linux, kitty comme terminal de KDE, l'autostart de kalendarac masqué et le micro anti-écho de
   PipeWire (`nix/kde.nix`);
-- sur Linux, le service `veille-stages` (timer de 9 h, Python de Nix), et sur faith les liens
-  `chrome/` et `user.js` du profil Firefox vers `firefox/` du repo;
+- sur Linux, les liens `chrome/` et `user.js` du profil Firefox par défaut vers `firefox/` du repo. Sur
+  une nouvelle machine, lancer Firefox une fois pour créer le profil, puis refaire un `switch`;
 - les liens `~/.config/nvim`, `kitty` et `fish` vers le repo (`mkOutOfStoreSymlink`): les modifications
   arrivent directement dans le repo, sans `dot save`;
 - un nettoyage hebdomadaire du store (`nix.gc`, générations de plus de 14 jours).
@@ -117,6 +117,23 @@ copient (ex: `home/.local/bin/fl`). Les fichiers dans `~` sont des liens en lect
 Prendre un fichier jusque-là suivi par `dot`: l'ajouter dans `nix/`, le retirer du manifest,
 `git add`, puis `home-manager switch -b bak` (sinon un fichier identique déjà présent est laissé
 en place), et supprimer le `.bak`.
+
+## Sauvegarde
+
+Ce qui ne peut pas aller dans un repo public (clés SSH, données de Krita et FL Studio, bases
+PostgreSQL et MariaDB) est copié et chiffré par restic sur un disque externe, sous Linux:
+
+```sh
+ls /run/media/$USER                          # le nom du disque
+sauvegarde init /run/media/$USER/NOM         # une seule fois, choisir le mot de passe
+sauvegarde                                   # à chaque sauvegarde
+sauvegarde restic snapshots                  # les sauvegardes présentes
+sauvegarde restic restore latest --target ~  # tout remettre (remplace les fichiers actuels)
+```
+
+Les chemins sauvegardés sont dans `~/.config/sauvegarde/liste` (non suivi, mais sauvegardé lui
+aussi). Après une restauration, les bases sont dans `~/sauvegarde-bases/`, à importer à la main. Sans
+le mot de passe, la sauvegarde est illisible: le garder ailleurs que sur la machine.
 
 ## Nouvelle machine
 
@@ -173,11 +190,13 @@ Ni paquet ni installeur scriptable:
   Archive »), puis `fl install <installeur.exe>`. Ensuite, débloquer avec le compte Image-Line et
   réinstaller les plugins tiers (Waves Central, aussi avec `fl install`).
 
-Installées par `dnf.txt`, mais leurs données ne sont pas suivies:
+## Applis installées, données à copier
+
+Installées par `dnf.txt`, mais leurs données ne sont pas suivies par `dot`:
 
 - Steam: se reconnecter et retélécharger les jeux (ou copier `~/.local/share/Steam/steamapps`).
-- Krita: réglages, brosses et ressources à refaire (ou copier `~/.local/share/krita` et
-  `~/.config/kritarc`).
+- Krita: réglages, brosses et ressources, remis par la [sauvegarde](#sauvegarde) (`~/.local/share/krita`
+  et `~/.config/kritarc`).
   Outil Remplir (Paramètres de l'outil): Seuil 40, Combler l'écart 3 px, Lissage coché,
   Dilater/contracter 2 px avec le bouton « Arrêter l'agrandissement au pixel le plus sombre »
   activé. Sans ça, le seau laisse des liserés blancs le long des traits.

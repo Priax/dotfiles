@@ -14,11 +14,18 @@ let
       "pipefail"
     ];
   };
+
+  sauvegarde = pkgs.writeShellApplication {
+    name = "sauvegarde";
+    runtimeInputs = [ pkgs.restic ];
+    text = builtins.readFile ../home/.local/bin/sauvegarde;
+  };
 in
 {
   home.packages = [
     krita-bureau
     fl
+    sauvegarde
   ];
   xdg.dataFile."applications/net.local.krita-bureau.desktop".source =
     ../home/.local/share/applications/net.local.krita-bureau.desktop;

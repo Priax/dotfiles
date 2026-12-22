@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# sauvegarde: copie chiffrée (restic) de données choisies sur un disque externe
+#   sauvegarde init <disque>    crée la sauvegarde, ex: sauvegarde init /run/media/priax/DISQUE
+#   sauvegarde                  sauvegarde les bases et les chemins de ~/.config/sauvegarde/liste
+#   sauvegarde restic <args…>   lance restic dessus: snapshots, check, restore latest --target ~
+
+set -euo pipefail
+umask 077
+
+LISTE="${XDG_CONFIG_HOME:-$HOME/.config}/sauvegarde/liste"
+MEDIA="${SAUVEGARDE_MEDIA:-/run/media/$USER}"
+DEPOT=sauvegarde-restic
+BASES=sauvegarde-bases
+ECHECS=()
+
+die() {
+    echo "sauvegarde: $*" >&2
+    exit 1
+}
+
+trouver_depot() {
+    local d
+    for d in "$MEDIA"/*/"$DEPOT"; do
+        if [[ -f $d/config ]]; then
+            echo "$d"
+            return
+        fi
+    done
+    die "aucun disque avec un dossier $DEPOT dans $MEDIA (disque branché et monté ?)"
+}
+
+exporter() {
+    local service=$1
+    shift
+
+    systemctl is-active -q "$service" || return 0
+    echo "Export de $service..."
+    if ! (cd / && "$@") >"$BASES/$service.sql"; then
+        rm -f "$BASES/$service.sql"
+        ECHECS+=("export de $service")
+    fi
+}
+
+sauvegarder() {
+    local depot ligne
+    local chemins=()
+    depot="$(trouver_depot)"
+    [[ -s $LISTE ]] || die "$LISTE est vide ou absent"
+    [[ ! -e $BASES ]] || die "$HOME/$BASES existe déjà (restauré ?): importe ces bases ou supprime le dossier"
+
+    mkdir "$BASES"
+    trap 'rm -rf "$HOME/$BASES"' EXIT
+    exporter postgresql sudo -u postgres pg_dumpall
+    exporter mariadb sudo mariadb-dump --all-databases --single-transaction --routines --events
+
+    # Chemins relatifs à ~: « restore --target ~ » remet tout en place, même avec un autre utilisateur
+    while IFS= read -r ligne; do
+        [[ -n $ligne && $ligne != "#"* ]] || continue
+        ligne="${ligne#\~/}"
+        if [[ -e $ligne ]]; then
+            chemins+=("$ligne")
+        else
+            ECHECS+=("absent, pas sauvegardé: $ligne")
+        fi
+    done <"$LISTE"
+
+    restic -r "$depot" backup -- "${chemins[@]}" "$BASES" ||
+        ECHECS+=("restic (voir ci-dessus)")
+
+    if ((${#ECHECS[@]})); then
+        printf 'ÉCHEC: %s\n' "${ECHECS[@]}" >&2
+        exit 1
+    fi
+    echo "Sauvegarde terminée."
+}
+
+cd "$HOME"
+
+case "${1:-}" in
+"") sauvegarder ;;
+init)
+    [[ -d ${2:-} ]] || die "usage: sauvegarde init <disque>"
+    restic -r "$2/$DEPOT" init
+    ;;
+restic)
+    shift
+    depot="$(trouver_depot)"
+    restic -r "$depot" "$@"
+    ;;
+*) die "commande inconnue: $1 (init, restic, ou rien)" ;;
+esac
