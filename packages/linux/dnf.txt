@@ -88,6 +88,7 @@ git-filter-repo
 gitleaks
 glfw-devel
 glm-devel
+glslang
 gmp-devel
 gnupg2-g13
 gnupg2-scdaemon
@@ -221,6 +222,7 @@ picocom
 pinfo
 pipewire-codec-aptx
 pipewire-config-raop
+pipewire-devel
 pipewire-gstreamer
 pipewire-utils
 plasma-desktop-doc
@@ -255,7 +257,10 @@ qemu-guest-agent
 qemu-system-arm
 qemu-system-x86-core
 qrca
+qt6-qtpositioning-devel
 qt6-qtquick3d-devel
+qt6-qttools-devel
+qt6-qtwayland-devel
 R-core
 readline-devel
 remove-retired-packages
@@ -335,4 +340,6 @@ wine
 winetricks
 wireshark
 words
+xcb-util-wm-devel
+zlib-ng-compat-static
 zram-generator-defaults
