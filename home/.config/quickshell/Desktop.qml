@@ -170,6 +170,7 @@ Singleton {
             property var sizes: ({})
             property string note
             property var tasks: []
+            property var events: []
             property var stickers: []
             property string wallhavenSorting: "toplist"
             property var wallhavenCategories: ["general", "anime"]

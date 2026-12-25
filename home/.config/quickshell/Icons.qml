@@ -6,6 +6,7 @@ QtObject {
     readonly property string resize: "󰩨"
     readonly property string close: "󰅖"
     readonly property string add: "󰐕"
+    readonly property string back: "󰁍"
     readonly property string previous: "󰅁"
     readonly property string next: "󰅂"
     readonly property string shuffle: "󰒟"

@@ -5,6 +5,7 @@ Rectangle {
     id: button
 
     property alias label: labelItem.text
+    property alias fontSize: labelItem.font.pixelSize
     property bool filled: false
 
     signal clicked
