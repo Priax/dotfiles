@@ -16,19 +16,9 @@
   };
   services = {
     postgresql.enable = true;
-    mysql = {
-      enable = true;
-      package = pkgs.mariadb_118;
-    };
     ollama.enable = true;
   };
-  systemd.services = {
-    mysql = {
-      wantedBy = lib.mkForce [ ];
-      aliases = [ "mariadb.service" ];
-    };
-    ollama.wantedBy = lib.mkForce [ ];
-  };
+  systemd.services.ollama.wantedBy = lib.mkForce [ ];
   programs = {
     steam.enable = true;
     wireshark = {

@@ -77,7 +77,6 @@
       mkdir -p $out/bin
       ln -s ${smatch}/bin/smatch $out/bin/
     '')
-    sparse
     strace
     tcpdump
     texinfo

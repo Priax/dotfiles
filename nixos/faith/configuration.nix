@@ -2,6 +2,7 @@
 
 {
   imports = [
+    ../hyprland.nix
     ./tablette.nix
     ./embarque.nix
     ./services.nix
@@ -17,10 +18,12 @@
   console.keyMap = "fr";
   services = {
     xserver.xkb.layout = "fr";
-    desktopManager.plasma6.enable = true;
-    displayManager.sddm = {
-      enable = true;
-      wayland.enable = true;
+    displayManager = {
+      defaultSession = "hyprland";
+      sddm = {
+        enable = true;
+        wayland.enable = true;
+      };
     };
   };
   users.users.priax = {

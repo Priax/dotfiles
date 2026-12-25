@@ -1,17 +1,35 @@
 #!/usr/bin/env bash
-# sauvegarde: copie chiffrée (restic) de données choisies sur un disque externe
+# sauvegarde: copie chiffrée (restic) de ~ sur un disque externe
 #   sauvegarde init <disque>    crée la sauvegarde, ex: sauvegarde init /run/media/priax/DISQUE
-#   sauvegarde                  sauvegarde les bases et les chemins de ~/.config/sauvegarde/liste
+#   sauvegarde                  sauvegarde ~ (sauf EXCLUSIONS), les bases, les volumes Docker et les Wi-Fi
 #   sauvegarde restic <args…>   lance restic dessus: snapshots, check, restore latest --target ~
 
 set -euo pipefail
 umask 077
 
-LISTE="${XDG_CONFIG_HOME:-$HOME/.config}/sauvegarde/liste"
 MEDIA="${SAUVEGARDE_MEDIA:-/run/media/$USER}"
 DEPOT=sauvegarde-restic
 BASES=sauvegarde-bases
 ECHECS=()
+CONTENEURS=()
+
+# Les jeux restent: plusieurs gardent leurs parties dans steamapps/common
+EXCLUSIONS=(
+    .cache
+    .npm
+    .gradle
+    .rustup
+    .cargo/registry
+    ".local/share/containers/storage/overlay*"
+    .local/share/docker
+    .local/share/flatpak
+    .local/share/Steam/steamrt64
+    .local/share/Steam/steamapps/downloading
+    .local/share/Steam/steamapps/shadercache
+    ".local/share/Steam/steamapps/common/Proton*"
+    ".local/share/Steam/steamapps/common/SteamLinuxRuntime*"
+    ".mozilla/firefox/*/lock"
+)
 
 die() {
     echo "sauvegarde: $*" >&2
@@ -29,6 +47,16 @@ trouver_depot() {
     die "aucun disque avec un dossier $DEPOT dans $MEDIA (disque branché et monté ?)"
 }
 
+ecrire() {
+    local fichier=$1
+    shift
+
+    if ! (cd / && "$@") >"$BASES/$fichier"; then
+        rm -f "$BASES/$fichier"
+        ECHECS+=("export de $fichier")
+    fi
+}
+
 exporter() {
     local service=$1 arreter=
     shift
@@ -43,38 +71,67 @@ exporter() {
     fi
 
     echo "Export de $service..."
-    if ! (cd / && "$@") >"$BASES/$service.sql"; then
-        rm -f "$BASES/$service.sql"
-        ECHECS+=("export de $service")
-    fi
+    ecrire "$service.sql" "$@"
 
     [[ -z $arreter ]] || sudo systemctl stop "$service"
 }
 
+relancer_conteneurs() {
+    ((${#CONTENEURS[@]})) || return 0
+    docker start "${CONTENEURS[@]}" >/dev/null || ECHECS+=("redémarrage des conteneurs Docker")
+    CONTENEURS=()
+}
+
+exporter_docker() {
+    local racine
+    command -v docker >/dev/null || return 0
+    if ! racine="$(docker info -f '{{.DockerRootDir}}' 2>/dev/null)" || [[ -z $racine ]]; then
+        ECHECS+=("volumes Docker (Docker ne répond pas)")
+        return 0
+    fi
+
+    echo "Copie des volumes Docker..."
+    # Une base copiée pendant qu'elle écrit peut être inutilisable
+    mapfile -t CONTENEURS < <(docker ps -q)
+    if ((${#CONTENEURS[@]})) && ! docker stop "${CONTENEURS[@]}" >/dev/null; then
+        ECHECS+=("arrêt des conteneurs Docker")
+    else
+        ecrire docker-volumes.tar sudo tar -C "$racine" --numeric-owner -c volumes
+    fi
+    relancer_conteneurs
+}
+
+exporter_wifi() {
+    [[ -d /etc/NetworkManager/system-connections ]] || return 0
+    echo "Copie des Wi-Fi enregistrés..."
+    ecrire wifi.tar sudo tar -C /etc/NetworkManager -c system-connections
+}
+
+nettoyer() {
+    relancer_conteneurs
+    rm -rf "${HOME:?}/$BASES"
+}
+
 sauvegarder() {
-    local depot ligne
-    local chemins=()
+    local depot e
+    local options=()
     depot="$(trouver_depot)"
-    [[ -s $LISTE ]] || die "$LISTE est vide ou absent"
     [[ ! -e $BASES ]] || die "$HOME/$BASES existe déjà (restauré ?): importez ces bases ou supprimez le dossier"
 
     mkdir "$BASES"
-    trap 'rm -rf "$HOME/$BASES"' EXIT
+    trap nettoyer EXIT
     exporter postgresql sudo -u postgres pg_dumpall
     exporter mariadb sudo mariadb-dump --all-databases --single-transaction --routines --events
 
-    # Chemins relatifs à ~: « restore --target ~ » remet tout en place, même avec un autre utilisateur
-    while IFS= read -r ligne; do
-        [[ -n $ligne && $ligne != "#"* ]] || continue
-        ligne="${ligne#\~/}"
-        if [[ -e $ligne ]]; then
-            chemins+=("$ligne")
-        else
-            ECHECS+=("absent, pas sauvegardé: $ligne")
-        fi
-    done <"$LISTE"
+    exporter_docker
+    exporter_wifi
 
-    restic -r "$depot" backup -- "${chemins[@]}" "$BASES" ||
+    for e in "${EXCLUSIONS[@]}"; do
+        options+=(--exclude "$HOME/$e")
+    done
+
+    # « . »: « restore --target ~ » remet tout en place, même avec un autre utilisateur
+    restic -r "$depot" backup --exclude-caches "${options[@]}" . ||
         ECHECS+=("restic (voir ci-dessus)")
 
     if ((${#ECHECS[@]})); then

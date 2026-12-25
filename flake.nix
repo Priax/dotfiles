@@ -13,6 +13,7 @@
 
   outputs =
     {
+      self,
       nixpkgs,
       home-manager,
       zephyr-nix,
@@ -104,6 +105,7 @@
               extraSpecialArgs.dotfiles = "/home/priax/delivery/dotfiles";
               users.priax.imports = [
                 ./home.nix
+                ./nix/hyprland.nix
                 ./nix/outils.nix
               ]
               ++ myModules;
@@ -120,6 +122,19 @@
               useGlobalPkgs = true;
               useUserPackages = true;
               extraSpecialArgs.dotfiles = "/mnt/dotfiles";
+            };
+          }
+        ];
+      };
+      nixosConfigurations.cle-usb = nixpkgs.lib.nixosSystem {
+        modules = [
+          ./nixos/cle-usb.nix
+          home-manager.nixosModules.home-manager
+          {
+            home-manager = {
+              useGlobalPkgs = true;
+              useUserPackages = true;
+              extraSpecialArgs.dotfiles = "${self}";
             };
           }
         ];

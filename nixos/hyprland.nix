@@ -31,7 +31,13 @@ let
   };
 in
 {
-  programs.hyprland.enable = true;
+  programs = {
+    hyprland.enable = true;
+    thunar = {
+      enable = true;
+      plugins = [ pkgs.thunar-archive-plugin ];
+    };
+  };
   security.pam.services.hyprlock = { };
   hardware = {
     bluetooth.enable = true;
@@ -41,6 +47,7 @@ in
     gnome.gnome-keyring.enable = true;
     gvfs.enable = true;
     power-profiles-daemon.enable = true;
+    tumbler.enable = true;
     udisks2.enable = true;
     upower = {
       enable = true;

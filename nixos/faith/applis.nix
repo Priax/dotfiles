@@ -26,25 +26,9 @@
       vlc
     ]
     ++ (with kdePackages; [
-      colord-kde
       kcalc
-      kdenetwork-filesharing
       kdenlive
-      kdialog
-      kio-gdrive
-      ksshaskpass
-      plasma-disks
-      plasma-vault
     ]);
-
-  environment.plasma6.excludePackages = with pkgs.kdePackages; [
-    konsole
-    kate
-    elisa
-    discover
-    khelpcenter
-    krdp
-  ];
 
   networking.networkmanager.enable = true;
   users.users.priax.extraGroups = [ "networkmanager" ];
@@ -82,7 +66,13 @@
   ];
 
   programs = {
-    nix-ld.enable = true;
+    nix-ld = {
+      enable = true;
+      libraries = with pkgs; [
+        alsa-lib
+        icu
+      ];
+    };
     firefox.enable = true;
     fish.enable = true;
     gnupg.agent.enable = true;

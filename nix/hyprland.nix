@@ -23,7 +23,7 @@ in
     blueman
     brightnessctl
     cliphist
-    ffmpeg-headless
+    file-roller
     fuzzel
     grim
     hypridle
@@ -32,6 +32,7 @@ in
     hyprpicker
     hyprpolkitagent
     hyprsunset
+    (lib.lowPrio ffmpeg-headless)
     libnotify
     mako
     matugen
@@ -49,11 +50,11 @@ in
         "fra"
       ];
     })
-    thunar
     udiskie
     waybar
     wf-recorder
     wl-clipboard
+    zathura
     zbar
     zenity
   ];
@@ -71,5 +72,12 @@ in
       ]
       (nom: {
         source = config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/${nom}";
-      });
+      })
+    // {
+      "hyprland-mimeapps.list".text = ''
+        [Default Applications]
+        application/pdf=org.pwmt.zathura.desktop
+        text/markdown=kitty-open.desktop
+      '';
+    };
 }
