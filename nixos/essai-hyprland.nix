@@ -1,4 +1,9 @@
-{ pkgs, modulesPath, ... }:
+{
+  lib,
+  pkgs,
+  modulesPath,
+  ...
+}:
 
 let
   surcouche = nom: lowerdir: {
@@ -8,6 +13,28 @@ let
       workdir = "/var/lib/surcouches/${nom}/travail";
     };
   };
+  ladybird = pkgs.callPackage ../nix/pkgs/ladybird.nix { };
+  lanceur = pkgs.writeShellScript "ladybird" ''
+    d=/mnt/ladybird-panneaux
+    if [[ $(< $d/VERSION) != ${ladybird.version} ]]; then
+      ${pkgs.libnotify}/bin/notify-send Ladybird "Version officielle ouverte: les panneaux sont à recompiler."
+      exec ${ladybird}/bin/ladybird "$@"
+    fi
+    exec $d/bin/ladybird "$@"
+  '';
+  ladybird-panneaux =
+    pkgs.runCommand "ladybird-panneaux"
+      {
+        nativeBuildInputs = [ pkgs.qt6.wrapQtAppsHook ];
+        inherit (ladybird) buildInputs;
+      }
+      ''
+        install -D ${lanceur} $out/bin/ladybird
+        wrapQtApp $out/bin/ladybird
+        mkdir -p $out/share/applications
+        substitute {${ladybird},$out}/share/applications/org.ladybird.Ladybird.desktop \
+          --replace-fail ${ladybird}/bin $out/bin
+      '';
 in
 {
   imports = [
@@ -22,6 +49,7 @@ in
     hostName = "essai";
     networkmanager.enable = true;
   };
+  documentation.doc.enable = false;
   time.timeZone = "Europe/Paris";
   i18n = {
     defaultLocale = "fr_FR.UTF-8";
@@ -65,7 +93,7 @@ in
     fish.enable = true;
     nix-ld = {
       enable = true;
-      libraries = [ pkgs.icu ];
+      libraries = [ pkgs.icu ] ++ map (p: p.lib or p.out) ladybird.buildInputs;
     };
   };
   environment.systemPackages = with pkgs; [
@@ -74,13 +102,15 @@ in
     git
     kitty
     krita
-    (callPackage ../nix/pkgs/ladybird.nix { })
+    ladybird
+    (lib.hiPrio ladybird-panneaux)
     neovim
     nodejs_24
     python3
     tree-sitter
   ];
   systemd.tmpfiles.rules = [
+    "L+ /opt/ladybird - - - - ${ladybird}"
     "L+ /mnt/nvim/mason/bin/clang-format - - - - ${pkgs.clang-tools}/bin/clang-format"
     "z /mnt/autocollants 0755 priax users"
     "z /mnt/fonds 0755 priax users"
@@ -147,6 +177,10 @@ in
         source = ''"$HOME"/.local/share/essai-hyprland/ladybird'';
         target = "/mnt/ladybird";
       };
+      ladybird-panneaux = {
+        source = ''"$HOME"/.local/opt/ladybird-panneaux'';
+        target = "/mnt/ladybird-panneaux";
+      };
       nvim = {
         source = ''"$HOME"/.local/share/nvim'';
         target = "/mnt/nvim-pc";
@@ -159,6 +193,7 @@ in
       "/mnt/nvim-config" = surcouche "nvim-config" "/mnt/dotfiles/home/.config/nvim";
     };
     qemu.options = [
+      "-device virtio-balloon-pci,free-page-reporting=on"
       "-device virtio-vga-gl"
       "-display gtk,gl=on,zoom-to-fit=on"
       "-device qemu-xhci,id=xppen"
