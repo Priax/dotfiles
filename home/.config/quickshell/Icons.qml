@@ -1,0 +1,67 @@
+pragma Singleton
+
+import QtQuick
+
+QtObject {
+    readonly property string resize: "󰩨"
+    readonly property string close: "󰅖"
+    readonly property string add: "󰐕"
+    readonly property string previous: "󰅁"
+    readonly property string next: "󰅂"
+    readonly property string shuffle: "󰒟"
+    readonly property string search: "󰍉"
+    readonly property string play: "󰐊"
+    readonly property string pause: "󰏤"
+    readonly property string skipPrevious: "󰒮"
+    readonly property string skipNext: "󰒭"
+
+    readonly property string wallpapers: "󰉏"
+    readonly property string changeWallpaper: "󰸉"
+    readonly property string online: "󰖟"
+    readonly property string stickers: "󰞅"
+    readonly property string widgets: "󰕮"
+    readonly property string keyboard: "󰌌"
+    readonly property string lock: "󰌾"
+    readonly property string power: "󰐥"
+
+    readonly property string clock: "󰥔"
+    readonly property string calendar: "󰃭"
+    readonly property string note: "󰎞"
+    readonly property string music: "󰎆"
+    readonly property string processor: "󰍛"
+    readonly property string memory: "󰘚"
+    readonly property string checked: "󰄲"
+    readonly property string unchecked: "󰄱"
+
+    readonly property string volume: "󰕾"
+    readonly property string volumeMuted: "󰝟"
+    readonly property string microphone: "󰍬"
+    readonly property string microphoneMuted: "󰍭"
+    readonly property string brightness: "󰃠"
+
+    readonly property string wifi: "󰤨"
+    readonly property string wifiOff: "󰤭"
+    readonly property string ethernet: "󰈀"
+    readonly property string bluetooth: "󰂯"
+    readonly property string bluetoothOff: "󰂲"
+    readonly property string notifications: "󰂚"
+    readonly property string notificationsOff: "󰂛"
+    readonly property string nightLight: "󰖔"
+    readonly property string keepAwake: "󰅶"
+    readonly property string keepAwakeOff: "󰛊"
+    readonly property string powerSaver: "󰌪"
+    readonly property string powerBalanced: "󰗑"
+    readonly property string powerPerformance: "󰓅"
+
+    readonly property string capture: "󰆞"
+    readonly property string annotate: "󰏫"
+    readonly property string record: "󰑊"
+    readonly property string stopRecording: "󰓛"
+    readonly property string scanText: "󰐳"
+    readonly property string colorPicker: "󰈊"
+    readonly property string clipboard: "󰅌"
+    readonly property string monitors: "󰍹"
+
+    readonly property string account: "󰀄"
+    readonly property string heart: "󰋑"
+}

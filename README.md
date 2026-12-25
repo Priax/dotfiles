@@ -115,8 +115,7 @@ copient (ex: `home/.local/bin/fl`). Les fichiers dans `~` sont des liens en lect
 `/nix/store`: on modifie le repo, pas `~`.
 
 Prendre un fichier jusque-là suivi par `dot`: l'ajouter dans `nix/`, le retirer du manifest,
-`git add`, puis `home-manager switch -b bak` (sinon un fichier identique déjà présent est laissé
-en place), et supprimer le `.bak`.
+`git add`, puis `home-manager switch`, et supprimer le `.bak` (l'ancien fichier, renommé sur place).
 
 ## Sauvegarde
 

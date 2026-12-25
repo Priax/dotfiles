@@ -1,0 +1,10 @@
+program_options:
+  tray: auto
+  appindicator: true
+  event_hook: ["sh", "-c", "[ {event} = device_mounted ] && exec thunar \"$1\"", "sh", "{mount_path}"]
+
+notifications:
+  device_added: false
+  device_removed: false
+  device_mounted: false
+  device_unmounted: false

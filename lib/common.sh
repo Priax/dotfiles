@@ -1,6 +1,4 @@
 # shellcheck shell=bash
-# Fonctions de base: messages, questions, lecture du manifest, accès aux fichiers.
-# Sourcé par dot, qui définit REPO_DIR, MANIFEST, BACKUP_DIR, EXCLUDES, OS et PKG_DIR.
 
 RED=$'\033[0;31m'
 GREEN=$'\033[0;32m'
@@ -132,7 +130,7 @@ entries() {
             if ((! ff_done)); then
                 ff_done=1
                 ff="$(firefox_profile)" ||
-                    warn "Profil Firefox introuvable, entrées firefox: ignorées (lance Firefox une fois, ferme-le, puis « dot apply »)"
+                    warn "Profil Firefox introuvable, entrées firefox: ignorées (lancez Firefox une fois, fermez-le, puis « dot apply »)"
             fi
 
             if [[ -n $ff ]]; then

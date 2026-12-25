@@ -41,8 +41,10 @@
           modules = [
             ./home.nix
             {
-              home.username = username;
-              home.homeDirectory = homeDirectory;
+              home = {
+                inherit username homeDirectory;
+                backupFileExtension = "bak";
+              };
               targets.genericLinux.enable = genericLinux;
             }
           ]
@@ -83,6 +85,7 @@
       formatter.${system} = pkgs.nixfmt-tree;
 
       packages.${system} = {
+        ladybird = pkgs.callPackage ./nix/pkgs/ladybird.nix { };
         udev-hid-bpf = pkgs.callPackage ./nix/pkgs/udev-hid-bpf.nix { };
         hid-bpf-ack05 = pkgs.callPackage ./nix/pkgs/hid-bpf-ack05.nix {
           inherit (pkgs.linuxPackages_latest) kernel;
@@ -109,7 +112,17 @@
         ];
       };
       nixosConfigurations.essai = nixpkgs.lib.nixosSystem {
-        modules = [ ./nixos/essai-hyprland.nix ];
+        modules = [
+          ./nixos/essai-hyprland.nix
+          home-manager.nixosModules.home-manager
+          {
+            home-manager = {
+              useGlobalPkgs = true;
+              useUserPackages = true;
+              extraSpecialArgs.dotfiles = "/mnt/dotfiles";
+            };
+          }
+        ];
       };
     };
 }

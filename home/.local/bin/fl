@@ -70,7 +70,7 @@ check_prefix() {
     if [[ -d "$doubled" ]]; then
         warn "Préfixe doublé détecté: $doubled"
         warn "Fusion sans écraser: rsync -av --ignore-existing \"$doubled/\" \"$WINEPREFIX/drive_c/\""
-        warn "Puis compare (users/ ET Program Files/) avant de supprimer quoi que ce soit."
+        warn "Comparez (users/ ET Program Files/) avant de supprimer quoi que ce soit."
     fi
 }
 
@@ -232,7 +232,7 @@ set_default_asio_input() {
     guid="$(find_capture_guid "$FL_ASIO_INPUT")"
 
     if [[ -z "$guid" ]]; then
-        warn "Micro « $FL_ASIO_INPUT » introuvable dans Wine: choisis l'entrée à la main dans FL (Show ASIO panel)"
+        warn "Micro « $FL_ASIO_INPUT » introuvable dans Wine: choisissez l'entrée à la main dans FL (Show ASIO panel)"
         return 0
     fi
 
@@ -260,12 +260,12 @@ install_fonts() {
     [[ -z "$(missing_fonts)" ]] && return 0
 
     if ! command -v winetricks >/dev/null; then
-        warn "Polices manquantes, FLEX plantera: installe winetricks puis relance fl install"
+        warn "Polices manquantes, FLEX plantera: installez winetricks puis réessayez."
         return 0
     fi
 
     if fl_running; then
-        warn "Ferme FL Studio puis relance fl install pour ajouter les polices dont FLEX a besoin"
+        warn "Fermez FL Studio puis relancez fl install pour ajouter les polices dont FLEX a besoin"
         return 0
     fi
 
@@ -436,14 +436,14 @@ cmd_uninstall() {
         for d in "${dirs[@]}"; do
             echo "  ${d##*/FL Studio }"
         done
-        echo "Désinstalle avec: fl uninstall <version>   (ex: fl uninstall ${dirs[-1]##*/FL Studio })"
+        echo "Désinstaller avec fl uninstall <version>   (ex: fl uninstall ${dirs[-1]##*/FL Studio })"
         return
     fi
 
     local target="$base/FL Studio $1"
     [[ -f "$target/uninstall.exe" ]] || die "FL Studio $1 introuvable (voir: fl uninstall)"
 
-    info "Désinstallation de FL Studio $1 (tes projets dans Documents ne sont pas touchés)"
+    info "Désinstallation de FL Studio $1 (sans toucher aux projets dans Documents)"
     wine "$target/uninstall.exe"
 }
 
@@ -451,7 +451,7 @@ cmd_sources() {
     pactl list short sources | grep -v '\.monitor' || true
 
     echo
-    echo "Copie le nom alsa_input... de ton interface dans FL_INPUT_MASTER."
+    echo "Copiez le nom alsa_input... de l'interface dans FL_INPUT_MASTER."
     echo "Canaux exposés par chaque entrée:"
     LC_ALL=C pactl list sources | grep -E '^\s*(Name|Channel Map):' | grep -v monitor || true
 }

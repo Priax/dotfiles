@@ -1,0 +1,114 @@
+@import url("/home/priax/.local/state/bureau/waybar.css");
+
+* {
+  font-family: "JetBrainsMono Nerd Font";
+  font-size: 14px;
+  min-height: 0;
+}
+
+window#waybar {
+  background: transparent;
+  color: @text;
+}
+
+#custom-launcher,
+#workspaces,
+#window,
+#clock,
+#custom-recording,
+#privacy-item,
+#tray,
+#custom-color-picker,
+#custom-clipboard,
+#custom-wallpaper,
+#custom-notifications,
+#custom-quick-settings,
+#status,
+#custom-session {
+  background: @background;
+  border-radius: 14px;
+  padding: 0 14px;
+}
+
+#tray {
+  background: @accent;
+  color: @accent_text;
+}
+
+#custom-recording,
+#privacy-item {
+  background: @alert;
+  color: @accent_text;
+}
+
+window#waybar.empty #window {
+  background: transparent;
+}
+
+#workspaces {
+  padding: 0 6px;
+}
+
+#workspaces button {
+  color: @text;
+  padding: 0 8px;
+  margin: 5px 2px;
+  border: none;
+  border-radius: 10px;
+}
+
+#workspaces button.empty {
+  color: @muted;
+}
+
+#workspaces button:hover {
+  background: @raised;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+#workspaces button.active {
+  background: @accent;
+  color: @accent_text;
+}
+
+#workspaces button.urgent {
+  background: @alert;
+  color: @accent_text;
+}
+
+#custom-launcher,
+#custom-color-picker,
+#custom-clipboard,
+#custom-wallpaper,
+#custom-notifications,
+#custom-quick-settings,
+#custom-session {
+  color: @accent;
+  font-size: 16px;
+}
+
+#pulseaudio,
+#bluetooth,
+#network,
+#backlight,
+#custom-keep-awake,
+#power-profiles-daemon,
+#battery {
+  padding: 0 8px;
+}
+
+#battery.low,
+#battery.critical {
+  color: @alert;
+}
+
+tooltip {
+  background: @solid_background;
+  border: 1px solid @accent;
+  border-radius: 10px;
+}
+
+tooltip label {
+  color: @text;
+}

@@ -215,7 +215,7 @@ install_nerd_font() {
         mv "$tmp/font" "$dest"
         fc-cache -f "$dest" >/dev/null
 
-        ok "  installée: relance kitty pour qu'il l'utilise (il ne recharge pas les polices à chaud)"
+        ok "  installée: relancez kitty pour utiliser ces polices"
     else
         fail "  téléchargement impossible, police à installer à la main"
     fi

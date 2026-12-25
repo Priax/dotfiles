@@ -112,12 +112,17 @@ check_scripts() {
         return 0
     fi
 
-    local scripts=(dot bootstrap.sh home/.local/bin/{fl,krita-bureau,sauvegarde,stack,stack-ghc-snapshot})
+    local scripts=(
+        dot
+        bootstrap.sh
+        home/.local/bin/{fl,krita-bureau,sauvegarde,stack,stack-ghc-snapshot}
+        home/.config/hypr/scripts/*.sh
+    )
 
-    (cd "$REPO_DIR" && shellcheck -x "${scripts[@]}") && return 0
+    shellcheck -x "${scripts[@]}" && return 0
 
     ask "shellcheck signale des problèmes (ci-dessus). Pousser quand même ?" ||
-        die "push annulé: corrige, puis « dot push »"
+        die "push annulé"
 }
 
 commit_changes() {
@@ -143,9 +148,9 @@ commit_changes() {
 
 cmd_push() {
     cmd_save
-    check_scripts
 
     cd "$REPO_DIR"
+    check_scripts
     commit_changes || return 0
 
     local before after
@@ -263,7 +268,7 @@ cmd_apply() {
     fix_ssh_permissions
 
     if [[ $OS == linux ]]; then
-        ok "Terminé. Pense à redémarrer docker si sa config a changé."
+        ok "Terminé. Redémarrer docker si sa config a changé."
     else
         ok "Terminé."
     fi
@@ -323,7 +328,7 @@ entry_state() {
     local repo=$2
 
     if ! is_home "$sys" && [[ ! -r ${sys%/} ]] && ! sudo -n true 2>/dev/null; then
-        echo "${DIM}? (sudo requis, lance « sudo -v » avant)"
+        echo "${DIM}? (sudo requis)"
     elif [[ ! -e ${repo%/} ]] && ! sys_exists "${sys%/}"; then
         echo "${RED}absent partout"
     elif [[ ! -e ${repo%/} ]]; then

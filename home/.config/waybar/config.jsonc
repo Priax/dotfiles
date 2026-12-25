@@ -1,0 +1,143 @@
+{
+    "layer": "top",
+    "height": 36,
+    "margin-top": 8,
+    "margin-left": 10,
+    "margin-right": 10,
+    "spacing": 6,
+    "reload_style_on_change": true,
+
+    "modules-left": ["custom/launcher", "hyprland/workspaces", "hyprland/window"],
+    "modules-center": ["clock"],
+    "modules-right": ["custom/recording", "privacy", "tray", "custom/color-picker", "custom/clipboard", "custom/wallpaper", "custom/notifications", "group/status", "custom/quick-settings", "custom/session"],
+
+    "custom/launcher": {
+        "format": "󰍉",
+        "tooltip-format": "Applications (clic droit: vue d'ensemble)",
+        "on-click": "pkill fuzzel || fuzzel",
+        "on-click-right": "qs ipc call desktop toggleOverview"
+    },
+    "hyprland/workspaces": {
+        "persistent-workspaces": { "*": 5 },
+        "show-special": true,
+        "ignore-workspaces": ["special:fl"],
+        "format": "{icon}",
+        "format-icons": { "hidden": "󰈉" },
+        "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"r-1\" })'",
+        "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"r+1\" })'"
+    },
+    "hyprland/window": {
+        "max-length": 50,
+        "separate-outputs": true
+    },
+    "clock": {
+        "format": "{:L%a %d %b  %H:%M}",
+        "tooltip-format": "<tt>{calendar}</tt>"
+    },
+    "custom/recording": {
+        "exec": "pgrep -x wf-recorder >/dev/null && echo '󰑊'",
+        "interval": "once",
+        "signal": 8,
+        "tooltip-format": "Arrêter l'enregistrement",
+        "on-click": "~/.config/hypr/scripts/record-screen.sh"
+    },
+    "privacy": {
+        "icon-size": 16,
+        "modules": [{ "type": "screenshare" }, { "type": "audio-in" }],
+        "ignore": [{ "type": "audio-in", "name": "wf-recorder3" }]
+    },
+    "tray": {
+        "spacing": 10,
+        "ignore-list": ["blueman"]
+    },
+    "custom/color-picker": {
+        "format": "󰈊",
+        "tooltip-format": "Copier une couleur",
+        "on-click": "hyprpicker -a -n"
+    },
+    "custom/clipboard": {
+        "format": "󰅌",
+        "tooltip-format": "Presse-papiers",
+        "on-click": "~/.config/hypr/scripts/clipboard-history.sh"
+    },
+    "group/status": {
+        "orientation": "inherit",
+        "modules": ["pulseaudio", "bluetooth", "network", "backlight", "custom/keep-awake", "power-profiles-daemon", "battery"]
+    },
+    "pulseaudio": {
+        "format": "{icon} {volume}%",
+        "format-muted": "󰝟",
+        "format-icons": { "default": ["󰕿", "󰖀", "󰕾"] },
+        "on-click": "pavucontrol",
+        "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+    },
+    "bluetooth": {
+        "format": "󰂯",
+        "format-connected": "󰂱",
+        "format-disabled": "󰂲",
+        "format-off": "󰂲",
+        "format-no-controller": "",
+        "tooltip-format": "Bluetooth",
+        "tooltip-format-connected": "{device_enumerate}",
+        "tooltip-format-enumerate-connected": "{device_alias}",
+        "tooltip-format-enumerate-connected-battery": "{device_alias} ({device_battery_percentage}%)",
+        "on-click": "blueman-manager"
+    },
+    "network": {
+        "format-wifi": "󰤨",
+        "format-ethernet": "󰈀",
+        "format-disconnected": "󰤭",
+        "tooltip-format-wifi": "{essid} ({signalStrength}%)",
+        "tooltip-format-ethernet": "{ifname}",
+        "tooltip-format-disconnected": "Hors ligne",
+        "on-click": "kitty --class network-settings nmtui"
+    },
+    "backlight": {
+        "format": "󰃠 {percent}%",
+        "tooltip-format": "Clic: lumière douce",
+        "on-click": "~/.config/hypr/scripts/toggle-night-light.sh"
+    },
+    "custom/keep-awake": {
+        "exec": "systemctl --user --quiet is-active keep-awake && echo '󰅶' || echo '󰛊'",
+        "interval": "once",
+        "signal": 10,
+        "tooltip-format": "Empêcher la veille",
+        "on-click": "~/.config/hypr/scripts/toggle-keep-awake.sh"
+    },
+    "power-profiles-daemon": {
+        "format": "{icon}",
+        "tooltip-format": "Énergie: {profile}",
+        "format-icons": { "default": "󰗑", "performance": "󰓅", "balanced": "󰗑", "power-saver": "󰌪" }
+    },
+    "battery": {
+        "states": { "low": 20, "critical": 10 },
+        "format": "{icon} {capacity}%",
+        "format-charging": "󰂄 {capacity}%",
+        "format-icons": ["󰁺", "󰁼", "󰁾", "󰂀", "󰁹"]
+    },
+    "custom/wallpaper": {
+        "format": "󰸉",
+        "tooltip-format": "Fonds d'écran (clic droit: au hasard)",
+        "on-click": "qs ipc call desktop toggleAppearance",
+        "on-click-right": "~/.config/hypr/scripts/set-wallpaper.sh random"
+    },
+    "custom/notifications": {
+        "exec": "makoctl mode | grep -q do-not-disturb && echo '󰂛' || echo '󰂚'",
+        "interval": "once",
+        "signal": 9,
+        "tooltip-format": "Notifications (clic droit: ne pas déranger)",
+        "on-click": "qs ipc call desktop toggleQuickSettings",
+        "on-click-right": "~/.config/hypr/scripts/toggle-do-not-disturb.sh"
+    },
+    "custom/quick-settings": {
+        "format": "󰒓",
+        "tooltip-format": "Options",
+        "on-click": "qs ipc call desktop toggleQuickSettings"
+    },
+    "custom/session": {
+        "format": "󰐥",
+        "tooltip-format": "Session (clic droit: raccourcis)",
+        "on-click": "~/.config/hypr/scripts/session-menu.sh",
+        "on-click-right": "qs ipc call desktop toggleShortcuts"
+    }
+}

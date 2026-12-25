@@ -155,6 +155,27 @@ new_kernel_installed() {
     [[ $newest != *"$(uname -r)"* ]]
 }
 
+# Une version qui ne se construit pas bloquerait tout le système: dans ce cas, garder l'ancienne
+upgrade_ladybird() {
+    [[ $OS == linux ]] || return 0
+
+    local nix=$1
+    local pin="$REPO_DIR/nix/pkgs/ladybird.json"
+    local old
+    old="$(<"$pin")"
+
+    python3 -I "$REPO_DIR/lib/update-ladybird.py" "$pin" || {
+        fail "  échec de la recherche d'une version de Ladybird"
+        return 0
+    }
+    [[ $(<"$pin") != "$old" ]] || return 0
+
+    "$nix" --extra-experimental-features 'nix-command flakes' build --no-link "$REPO_DIR#ladybird" || {
+        printf '%s\n' "$old" >"$pin"
+        fail "  la nouvelle version de Ladybird ne se construit pas, l'ancienne est gardée"
+    }
+}
+
 upgrade_nix() {
     local nix
     nix="$(nix_bin)" || return 0
@@ -164,6 +185,7 @@ upgrade_nix() {
         fail "  échec de nix flake update"
         return 0
     }
+    upgrade_ladybird "$nix"
     hm_switch
 }
 

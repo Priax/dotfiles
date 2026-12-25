@@ -46,7 +46,7 @@ sauvegarder() {
     local chemins=()
     depot="$(trouver_depot)"
     [[ -s $LISTE ]] || die "$LISTE est vide ou absent"
-    [[ ! -e $BASES ]] || die "$HOME/$BASES existe déjà (restauré ?): importe ces bases ou supprime le dossier"
+    [[ ! -e $BASES ]] || die "$HOME/$BASES existe déjà (restauré ?): importez ces bases ou supprimez le dossier"
 
     mkdir "$BASES"
     trap 'rm -rf "$HOME/$BASES"' EXIT

@@ -12,7 +12,7 @@
       godot
       kitty
       krita
-      ladybird
+      (callPackage ../../nix/pkgs/ladybird.nix { })
       libreoffice-qt
       mediawriter
       mpv

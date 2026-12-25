@@ -1,0 +1,25 @@
+include=~/.local/state/bureau/mako
+font=JetBrainsMono Nerd Font 11
+border-size=2
+border-radius=14
+padding=12
+margin=10
+width=360
+max-icon-size=64
+default-timeout=6000
+max-history=50
+on-notify=exec date "+$id %H:%M" >> "$XDG_RUNTIME_DIR/notification-times"
+
+[urgency=critical]
+border-color=#f38ba8
+default-timeout=0
+
+[app-name=blueman actionable=true]
+default-timeout=30000
+on-button-left=exec makoctl menu -n "$id" -- fuzzel --dmenu --lines 3 --width 24 --prompt 'Bluetooth: '
+
+[mode=do-not-disturb]
+invisible=1
+
+[mode=do-not-disturb urgency=critical]
+invisible=0

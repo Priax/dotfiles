@@ -1,0 +1,25 @@
+[config]
+
+[templates.quickshell]
+input_path = "~/.config/matugen/templates/colors.json"
+output_path = "~/.local/state/bureau/colors.json"
+
+[templates.hyprland]
+input_path = "~/.config/matugen/templates/hyprland.lua"
+output_path = "~/.local/state/bureau/hyprland.lua"
+
+[templates.hypr]
+input_path = "~/.config/matugen/templates/hypr.conf"
+output_path = "~/.local/state/bureau/hypr.conf"
+
+[templates.waybar]
+input_path = "~/.config/matugen/templates/waybar.css"
+output_path = "~/.local/state/bureau/waybar.css"
+
+[templates.mako]
+input_path = "~/.config/matugen/templates/mako"
+output_path = "~/.local/state/bureau/mako"
+
+[templates.fuzzel]
+input_path = "~/.config/matugen/templates/fuzzel.ini"
+output_path = "~/.local/state/bureau/fuzzel.ini"
