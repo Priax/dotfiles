@@ -20,7 +20,6 @@
       qFlipper
       retroarch
       perf
-      pgadmin4-desktopmode
       qbittorrent
       vesktop
       vlc
