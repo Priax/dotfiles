@@ -341,7 +341,7 @@ cmd_run() {
     exe="$(find_fl_exe)"
 
     if [[ -z "$exe" ]]; then
-        die "FL64.exe introuvable dans $WINEPREFIX. Installe FL d'abord: fl install ~/Téléchargements/flstudio_win64_*.exe"
+        die "FL64.exe introuvable dans $WINEPREFIX. Installez FL d'abord: fl install ~/Téléchargements/flstudio_win64_*.exe"
     fi
 
     sync_desktop

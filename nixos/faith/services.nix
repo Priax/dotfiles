@@ -2,8 +2,9 @@
 
 {
   virtualisation = {
-    docker = {
+    docker.rootless = {
       enable = true;
+      setSocketVariable = true;
       daemon.settings = {
         dns = [
           "8.8.8.8"
@@ -20,6 +21,13 @@
       package = pkgs.mariadb_118;
     };
     ollama.enable = true;
+  };
+  systemd.services = {
+    mysql = {
+      wantedBy = lib.mkForce [ ];
+      aliases = [ "mariadb.service" ];
+    };
+    ollama.wantedBy = lib.mkForce [ ];
   };
   programs = {
     steam.enable = true;
@@ -47,7 +55,6 @@
   };
   users.users.priax.extraGroups = [
     "audio"
-    "docker"
     "wireshark"
     "vboxusers"
   ];

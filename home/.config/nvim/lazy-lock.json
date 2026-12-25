@@ -77,7 +77,7 @@
   "poimandres.nvim": { "branch": "main", "commit": "a488957d803943a4201ac3b774913fcafa9e6b3a" },
   "render-markdown.nvim": { "branch": "main", "commit": "d0eec75532054052517b493f70d9e804fb40a35c" },
   "rose-pine": { "branch": "main", "commit": "ff483051a47e27d84bdef47703538df1ed9f4a47" },
-  "rustaceanvim": { "branch": "main", "commit": "ff19cbfb0f87d063acd6ec1e91832f798a148fb4" },
+  "rustaceanvim": { "branch": "main", "commit": "ce7e59ad0f7b549cf92560a732e84c7ce7207bfb" },
   "seoul256.vim": { "branch": "master", "commit": "0357ff3e44faab66c98bc98dfc89c834e37012da" },
   "snacks.nvim": { "branch": "main", "commit": "f0b53692ffae53647b2cfd2627e8d9254994fa04" },
   "solarized-osaka.nvim": { "branch": "main", "commit": "a21176efde15fab21fabda0bf2ba123ed6d7332d" },

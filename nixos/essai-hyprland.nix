@@ -111,15 +111,6 @@ in
             run cp -r --no-preserve=mode /mnt/ladybird/donnees/. ~/.local/share/Ladybird/
           fi
         '';
-        # À retirer après un démarrage de la VM: reprend widgets, notes et autocollants aux anciens noms
-        activation.renameDesktopState = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-          state=~/.local/state/bureau
-          if [[ -f $state/widgets.json && ! -f $state/desktop.json ]]; then
-            run ${lib.getExe pkgs.jq} -f ${./essai-rename-state.jq} $state/widgets.json > $state/desktop.json
-            [[ ! -f $state/fond ]] || run cp $state/fond $state/wallpaper
-            [[ ! -f $state/modes ]] || run cp $state/modes $state/fit-modes
-          fi
-        '';
         file = {
           "Images/autocollants".source = config.lib.file.mkOutOfStoreSymlink "/mnt/autocollants";
           "Images/wallpapers".source = config.lib.file.mkOutOfStoreSymlink "/mnt/fonds";

@@ -409,7 +409,7 @@ install_dot_command() {
 
 final_hints() {
     if ! compgen -G "$HOME/.ssh/id_*" >/dev/null; then
-        info "Pas de clé SSH: copie ~/.ssh depuis l'ancienne machine, sinon « dot push » ne pourra pas pousser."
+        info "Pas de clé SSH: copiez ~/.ssh depuis l'ancienne machine, sinon « dot push » ne pourra pas pousser."
     fi
 
     if [[ $OS == macos && ! -f $HOME/.gitconfig ]]; then

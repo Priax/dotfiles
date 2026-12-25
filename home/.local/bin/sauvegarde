@@ -30,15 +30,25 @@ trouver_depot() {
 }
 
 exporter() {
-    local service=$1
+    local service=$1 arreter=
     shift
 
-    systemctl is-active -q "$service" || return 0
+    systemctl cat "$service" &>/dev/null || return 0
+    if ! systemctl is-active -q "$service"; then
+        if ! sudo systemctl start "$service"; then
+            ECHECS+=("démarrage de $service")
+            return 0
+        fi
+        arreter=1
+    fi
+
     echo "Export de $service..."
     if ! (cd / && "$@") >"$BASES/$service.sql"; then
         rm -f "$BASES/$service.sql"
         ECHECS+=("export de $service")
     fi
+
+    [[ -z $arreter ]] || sudo systemctl stop "$service"
 }
 
 sauvegarder() {

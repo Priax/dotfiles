@@ -157,7 +157,7 @@ cmd_push() {
     before="$(git rev-parse '@{u}')"
 
     git pull -q --rebase ||
-        die "conflit avec l'autre machine: corrige les fichiers (git status), puis « git rebase --continue », « dot apply » et « git push »"
+        die "conflit avec l'autre machine: corrigez les fichiers (git status), puis « git rebase --continue », « dot apply » et « git push »"
 
     after="$(git rev-parse '@{u}')"
 
