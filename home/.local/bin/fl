@@ -21,6 +21,7 @@
 #
 # À chaque lancement, fl remet en place: l'entrée de menu « FL Studio » (qui passe par fl), les
 # faux ports MIDI PipeWire désactivés et le micro du PC comme entrée de FL
+# Quand Wine a changé de version, fl met d'abord le préfixe à jour (wineboot -u).
 # `fl install` ne refait que l'entrée de menu, et ajoute les polices Microsoft si elles manquent.
 # Après une nouvelle année de FL (2026 -> 2027), `fl install` propose de désinstaller les anciennes.
 
@@ -42,6 +43,7 @@ WAVES_HIDDEN_DIR="$DATA_DIR/fl-waves-db-hidden"
 DOCS_DIR="$(xdg-user-dir DOCUMENTS 2>/dev/null || echo "$HOME/Documents")"
 FL_DB_DIR="$DOCS_DIR/Image-Line/FL Studio/Presets/Plugin database/Installed"
 FONTS_DIR="$WINEPREFIX/drive_c/windows/Fonts"
+WINE_STAMP="$WINEPREFIX/.fl-wine-version"
 
 REMAP_NAME="fl_iface_stereo"
 NEEDED_FONTS=(arialbd.ttf verdana.ttf)
@@ -71,6 +73,21 @@ check_prefix() {
         warn "Préfixe doublé détecté: $doubled"
         warn "Fusion sans écraser: rsync -av --ignore-existing \"$doubled/\" \"$WINEPREFIX/drive_c/\""
         warn "Comparez (users/ ET Program Files/) avant de supprimer quoi que ce soit."
+    fi
+}
+
+update_prefix() {
+    local version
+    version="$(wine --version)" || return 0
+
+    [[ "$(cat "$WINE_STAMP" 2>/dev/null)" == "$version" ]] && return 0
+
+    info "Mise à jour du préfixe pour $version"
+
+    if wineboot -u >/dev/null 2>&1; then
+        echo "$version" >"$WINE_STAMP"
+    else
+        warn "wineboot -u a échoué, nouvel essai au prochain lancement"
     fi
 }
 
@@ -356,6 +373,7 @@ cmd_run() {
         return
     fi
 
+    update_prefix
     disable_fake_midi "$exe"
     set_default_asio_input
     setup_input_remap
@@ -377,6 +395,9 @@ cmd_install() {
     if [[ ! -d "$WINEPREFIX" ]]; then
         info "Création du préfixe $WINEPREFIX"
         wineboot -i >/dev/null 2>&1 || die "wineboot a échoué"
+        wine --version >"$WINE_STAMP"
+    elif ! fl_running; then
+        update_prefix
     fi
 
     install_fonts

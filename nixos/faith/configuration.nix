@@ -39,6 +39,7 @@
       addons = [
         pkgs.qt6Packages.fcitx5-chinese-addons
       ];
+      settings.addons.wayland.globalSection."Allow Overriding System XKB Settings" = false;
       settings.inputMethod = {
         GroupOrder = {
           "0" = "Groupe 2";
