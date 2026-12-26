@@ -292,11 +292,21 @@ local function toggle_floating()
 	hl.dispatch(hl.dsp.window.center())
 end
 
+local maximized_by_key = {}
+
+local function toggle_maximized()
+	local window = hl.get_active_window()
+	if window then
+		maximized_by_key[window.address] = true
+		hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized" }))
+	end
+end
+
 category = "Fenêtres"
 bind("SUPER + Q", "Fermer la fenêtre active", hl.dsp.window.close())
 bind("SUPER + SHIFT + Q", "Forcer la fermeture de la fenêtre", run("hyprctl kill"))
 bind("SUPER + F", "Fenêtre en plein écran", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
-bind("SUPER + D", "Agrandir la fenêtre", hl.dsp.window.fullscreen({ mode = "maximized" }))
+bind("SUPER + D", "Agrandir la fenêtre", toggle_maximized)
 bind("SUPER + ALT + Space", "Fenêtre flottante ou rangée", toggle_floating)
 bind("ALT + Tab", "Fenêtre suivante", hl.dsp.window.cycle_next())
 bind("SUPER + mouse:272", "Déplacer fenêtre", hl.dsp.window.drag(), { mouse = true })
@@ -323,7 +333,13 @@ local function toggle_window_hidden()
 	hl.dispatch(hl.dsp.focus({ window = "address:" .. window.address }))
 end
 
+local function toggle_desktop()
+	local target = hl.get_active_workspace().is_empty and "previous" or "empty"
+	hl.dispatch(hl.dsp.focus({ workspace = target }))
+end
+
 category = "Bureaux"
+bind("SUPER + M", "Voir le bureau, ou revenir", toggle_desktop)
 bind("SUPER + Tab", "Vue du bureau", ask_desktop("toggleOverview"))
 bind("SUPER + S", "Montrer ou refermer le bureau caché", hl.dsp.workspace.toggle_special("hidden"))
 bind("SUPER + ALT + S", "Cacher la fenêtre, ou la ressortir", toggle_window_hidden)
@@ -365,7 +381,13 @@ hl.bind("XF86AudioPrev", run("playerctl previous"), pressed)
 
 -- Règles
 
-hl.window_rule({ name = "ignore-maximize", match = { class = ".*" }, suppress_event = "maximize" })
+hl.on("window.fullscreen", function(window)
+	if window.fullscreen == 0 then
+		maximized_by_key[window.address] = nil
+	elseif window.fullscreen == 1 and not maximized_by_key[window.address] then
+		hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen", window = "address:" .. window.address }))
+	end
+end)
 
 hl.window_rule({
 	name = "floating-settings",
