@@ -217,6 +217,7 @@ PanelWindow {
             }
 
             GridLayout {
+                visible: !history.expanded
                 columns: 2
                 rowSpacing: 8
                 columnSpacing: 8
@@ -326,7 +327,7 @@ PanelWindow {
             }
 
             IconSlider {
-                visible: panel.speakers !== null
+                visible: panel.speakers !== null && !history.expanded
                 icon: panel.speakers?.muted ? Icons.volumeMuted : Icons.volume
                 value: panel.speakers && !panel.speakers.muted ? panel.speakers.volume : 0
                 onIconClicked: panel.speakers.muted = !panel.speakers.muted
@@ -337,7 +338,7 @@ PanelWindow {
             }
 
             IconSlider {
-                visible: panel.brightness >= 0
+                visible: panel.brightness >= 0 && !history.expanded
                 icon: Icons.brightness
                 value: panel.brightness
                 onMoved: value => {
@@ -347,6 +348,7 @@ PanelWindow {
             }
 
             GridLayout {
+                visible: !history.expanded
                 columns: 4
                 rowSpacing: 8
                 columnSpacing: 8
@@ -425,6 +427,8 @@ PanelWindow {
             }
 
             NotificationHistory {
+                id: history
+
                 Layout.fillWidth: true
                 Layout.fillHeight: true
             }

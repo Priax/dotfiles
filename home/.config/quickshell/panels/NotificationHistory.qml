@@ -9,6 +9,7 @@ ColumnLayout {
     id: history
 
     property var notifications: []
+    property bool expanded: false
 
     function toPlainText(markup) {
         const characters = {
@@ -81,6 +82,11 @@ ColumnLayout {
         }
 
         PillButton {
+            label: history.expanded ? Icons.collapse : Icons.expand
+            onClicked: history.expanded = !history.expanded
+        }
+
+        PillButton {
             label: "Tout effacer"
             enabled: history.notifications.length > 0
             onClicked: history.clear()
@@ -107,10 +113,36 @@ ColumnLayout {
 
             required property var modelData
 
+            function copy() {
+                const text = [modelData.title, modelData.body].filter(part => part).join("\n");
+
+                Quickshell.execDetached(["wl-copy", "--", text]);
+                copied.restart();
+            }
+
             width: ListView.view.width
             height: content.implicitHeight + 24
             radius: 16
             color: Theme.raised
+            border {
+                width: mouse.containsMouse ? 2 : 0
+                color: Theme.accent
+            }
+
+            Timer {
+                id: copied
+
+                interval: 1500
+            }
+
+            MouseArea {
+                id: mouse
+
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: card.copy()
+            }
 
             ColumnLayout {
                 id: content
@@ -133,8 +165,8 @@ ColumnLayout {
                     }
 
                     Label {
-                        text: card.modelData.time
-                        color: Theme.muted
+                        text: copied.running ? "Copié" : card.modelData.time
+                        color: copied.running ? Theme.accent : Theme.muted
                         font.pixelSize: 12
                     }
                 }
@@ -154,7 +186,7 @@ ColumnLayout {
                     visible: text !== ""
                     text: card.modelData.body
                     wrapMode: Text.Wrap
-                    maximumLineCount: 6
+                    maximumLineCount: history.expanded ? 1000 : 6
                     elide: Text.ElideRight
                 }
             }

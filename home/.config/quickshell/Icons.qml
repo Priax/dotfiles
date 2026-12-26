@@ -9,6 +9,8 @@ QtObject {
     readonly property string back: "󰁍"
     readonly property string previous: "󰅁"
     readonly property string next: "󰅂"
+    readonly property string expand: "󰘖"
+    readonly property string collapse: "󰘕"
     readonly property string shuffle: "󰒟"
     readonly property string search: "󰍉"
     readonly property string play: "󰐊"
