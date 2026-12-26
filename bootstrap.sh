@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installation sur une nouvelle machine (Fedora ou macOS):
+# Installation sur une nouvelle machine (macOS, ou NixOS une fois installé par nixos/faith/installer.sh):
 #   curl -fsSL https://raw.githubusercontent.com/Priax/dotfiles/main/bootstrap.sh | bash
 # ou, si le repo est déjà cloné: ./bootstrap.sh
 
@@ -34,8 +34,9 @@ if [[ $(uname -s) == Darwin ]]; then
     fi
     eval "$("$brew_bin" shellenv)"
     brew install git bash rsync </dev/tty
-else
-    command -v git &>/dev/null || sudo dnf install -y git
+elif ! command -v git &>/dev/null; then
+    echo "git introuvable: « nix-shell -p git », puis relancer." >&2
+    exit 1
 fi
 
 if [[ ! -d $REPO_DIR/.git ]]; then

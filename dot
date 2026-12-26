@@ -7,10 +7,9 @@
 #   dot apply     repo → machine (l'existant est sauvegardé)
 #   dot pull      git pull, puis apply
 #   dot install   nouvelle machine: dépendances, apply, paquets
-#   dot upgrade   met tout à jour: paquets, toolchains, outils, police, nvim
+#   dot upgrade   met tout à jour: paquets, toolchains, outils, nvim
 #   dot clean     retire paquets inutilisés et caches
 #   dot defaults  macOS: réglages système de packages/macos/defaults.sh
-#   dot tablette  Fedora: compile et installe le correctif de la télécommande XP-Pen ACK05
 
 set -euo pipefail
 
@@ -24,14 +23,12 @@ REPO_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 MANIFEST="$REPO_DIR/manifest"
 BACKUP_DIR="$HOME/dotfiles_backup/$(date +%Y%m%d_%H%M%S)"
 
-# vmlinux.h et *.bpf.o sont générés par « dot tablette »
-EXCLUDES=('*.bak' '*.save' '*.swp' '.git' 'vmlinux.h' '*.bpf.o' '__pycache__')
+EXCLUDES=('*.bak' '*.save' '*.swp' '.git' '__pycache__')
 
 case "$(uname -s)" in
-Darwin) OS=macos DISTRO=macos ;;
-*) OS=linux DISTRO=fedora ;;
+Darwin) OS=macos ;;
+*) OS=linux ;;
 esac
-[[ -e /etc/NIXOS ]] && DISTRO=nixos
 
 PKG_DIR="$REPO_DIR/packages/$OS"
 
@@ -51,7 +48,7 @@ PKG_DIR="$REPO_DIR/packages/$OS"
 . "$REPO_DIR/lib/clean.sh"
 
 usage() {
-    sed -n '2,14s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"
+    sed -n '2,13s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"
     exit "${1:-0}"
 }
 
@@ -76,7 +73,6 @@ main() {
     upgrade) cmd_upgrade ;;
     clean) cmd_clean ;;
     defaults) cmd_defaults ;;
-    tablette) cmd_tablette ;;
     -h | --help | help) usage ;;
     *) usage 1 ;;
     esac

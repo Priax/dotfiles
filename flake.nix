@@ -1,6 +1,7 @@
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs-ladybird.url = "github:NixOS/nixpkgs/nixos-unstable";
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -15,6 +16,7 @@
     {
       self,
       nixpkgs,
+      nixpkgs-ladybird,
       home-manager,
       zephyr-nix,
       ...
@@ -24,48 +26,24 @@
       pkgs = nixpkgs.legacyPackages.${system};
       myModules = [
         ./nix/scripts.nix
-        ./nix/fcitx.nix
-        ./nix/kde.nix
         ./nix/firefox.nix
+        ./nix/pipewire.nix
       ];
-      mkHome =
-        {
-          system,
-          username,
-          homeDirectory,
-          extraModules ? [ ],
-          genericLinux ? false,
-        }:
-        home-manager.lib.homeManagerConfiguration {
-          pkgs = nixpkgs.legacyPackages.${system};
-          extraSpecialArgs.dotfiles = "${homeDirectory}/delivery/dotfiles";
-          modules = [
-            ./home.nix
-            {
-              home = {
-                inherit username homeDirectory;
-                backupFileExtension = "bak";
-              };
-              targets.genericLinux.enable = genericLinux;
-            }
-          ]
-          ++ extraModules;
-        };
     in
     {
-      homeConfigurations = {
-        "priax@faith" = mkHome {
-          inherit system;
-          username = "priax";
-          homeDirectory = "/home/priax";
-          extraModules = myModules;
-          genericLinux = true;
-        };
-        "priax@sylvestre" = mkHome {
-          system = "aarch64-darwin";
-          username = "priax";
-          homeDirectory = "/Users/priax";
-        };
+      homeConfigurations."priax@sylvestre" = home-manager.lib.homeManagerConfiguration {
+        pkgs = nixpkgs.legacyPackages.aarch64-darwin;
+        extraSpecialArgs.dotfiles = "/Users/priax/delivery/dotfiles";
+        modules = [
+          ./home.nix
+          {
+            home = {
+              username = "priax";
+              homeDirectory = "/Users/priax";
+              backupFileExtension = "bak";
+            };
+          }
+        ];
       };
       devShells.${system}.zephyr =
         let
@@ -86,7 +64,10 @@
       formatter.${system} = pkgs.nixfmt-tree;
 
       packages.${system} = {
-        ladybird = pkgs.callPackage ./nix/pkgs/ladybird.nix { };
+        ladybird = nixpkgs-ladybird.legacyPackages.${system}.callPackage ./nix/pkgs/ladybird.nix { };
+        ladybird-panneaux =
+          nixpkgs-ladybird.legacyPackages.${system}.callPackage ./nix/pkgs/ladybird-panneaux.nix
+            { officiel = self.packages.${system}.ladybird; };
         udev-hid-bpf = pkgs.callPackage ./nix/pkgs/udev-hid-bpf.nix { };
         hid-bpf-ack05 = pkgs.callPackage ./nix/pkgs/hid-bpf-ack05.nix {
           inherit (pkgs.linuxPackages_latest) kernel;
@@ -94,6 +75,7 @@
       };
 
       nixosConfigurations.faith = nixpkgs.lib.nixosSystem {
+        specialArgs = { inherit (self.packages.${system}) ladybird-panneaux; };
         modules = [
           ./nixos/faith/configuration.nix
           home-manager.nixosModules.home-manager

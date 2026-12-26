@@ -1,3 +1,2 @@
-stable - cargo,clippy,rust-analyzer,rust-docs,rust-src,rustc,rustfmt wasm32-unknown-unknown
-nightly default cargo,clippy,llvm-tools,rust-analyzer,rust-docs,rust-src,rustc,rustfmt thumbv7em-none-eabihf,wasm32-unknown-unknown,x86_64-pc-windows-gnu
-1.98.0 - cargo,clippy,rust-docs,rustc,rustfmt -
+stable default cargo,clippy,rust-docs,rustc,rustfmt -
+nightly - cargo,clippy,llvm-tools,rust-analyzer,rust-docs,rust-src,rustc,rustfmt thumbv7em-none-eabihf,wasm32-unknown-unknown,x86_64-pc-windows-gnu

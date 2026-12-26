@@ -149,9 +149,7 @@ empty_trash() {
     [[ -n $(ls -A "$trash/files" 2>/dev/null) ]] || return 0
     ask "Vider la corbeille ($(du -sh "$trash" | cut -f1)) ?" || return 0
 
-    if have ktrash6; then
-        ktrash6 --empty
-    elif have gio && gio trash --empty 2>/dev/null; then
+    if have gio && gio trash --empty 2>/dev/null; then
         :
     else
         rm -rf "${trash:?}/files" "$trash/info" "$trash/expunged" "$trash/directorysizes"
@@ -186,17 +184,8 @@ clean_system_macos() {
 }
 
 clean_system_linux() {
-    if [[ $DISTRO == nixos ]]; then
-        if ask "Supprimer les générations NixOS de plus de 14 jours (plus de retour en arrière vers elles) ?"; then
-            sudo nix-collect-garbage --delete-older-than 14d || true
-        fi
-    else
-        sudo dnf autoremove || true
-        sudo dnf clean all || true
-    fi
-
-    if have flatpak; then
-        flatpak uninstall --unused -y || true
+    if ask "Supprimer les générations NixOS de plus de 14 jours (plus de retour en arrière vers elles) ?"; then
+        sudo nix-collect-garbage --delete-older-than 14d || true
     fi
 
     if ask "Ne garder que 2 semaines de journaux système ?"; then

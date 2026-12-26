@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# fl: Launcher FL Studio sous Wine (Fedora + PipeWire)
+# fl: Launcher FL Studio sous Wine (PipeWire)
 # Usage:
 #   fl                      lance FL Studio
 #   fl install <setup.exe>  lance un installeur Windows dans le préfixe FL (FL, plugins, Waves Central...)
@@ -34,7 +34,7 @@ FL_INPUT_MASTER="${FL_INPUT_MASTER:-}"
 FL_INPUT_CHANNELS="${FL_INPUT_CHANNELS:-aux0,aux1}"
 FL_START_WAVES="${FL_START_WAVES:-1}"
 
-SELF="$HOME/.nix-profile/bin/fl"
+SELF=fl
 DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}"
 APPS_DIR="$DATA_DIR/applications"
 ICONS_DIR="$DATA_DIR/icons/hicolor"
@@ -55,7 +55,7 @@ die() {
 }
 
 need_wine() {
-    command -v wine >/dev/null || die "wine introuvable: sudo dnf install wine"
+    command -v wine >/dev/null || die "wine introuvable (paquet à remettre dans nix/outils.nix)"
 }
 
 check_prefix() {
@@ -522,7 +522,7 @@ doctor_realtime() {
 
     echo "ulimit -r = $rt"
     if [[ "$rt" == 0 ]]; then
-        warn "Pas de priorité temps réel. Fix Fedora: sudo usermod -aG pipewire \$USER, puis déconnexion/reconnexion (limites dans /etc/security/limits.d/25-pw-rlimits.conf)"
+        warn "Pas de priorité temps réel (réglée par pam.loginLimits dans nixos/faith/services.nix, prise en compte à la prochaine connexion)"
     fi
 }
 
@@ -531,7 +531,7 @@ cmd_doctor() {
     if command -v wine >/dev/null; then
         wine --version
     else
-        echo "MANQUANT: sudo dnf install wine"
+        echo "MANQUANT (paquet à remettre dans nix/outils.nix)"
     fi
 
     doctor_prefix

@@ -96,7 +96,7 @@ check_secrets() {
     fi
 
     if ! have gitleaks; then
-        warn "gitleaks absent, secrets cherchés avec les seuls motifs de dot (dnf ou brew install gitleaks)"
+        warn "gitleaks absent, secrets cherchés avec les seuls motifs de dot (brew install gitleaks)"
         return 0
     fi
 
@@ -115,7 +115,7 @@ check_scripts() {
     local scripts=(
         dot
         bootstrap.sh
-        home/.local/bin/{fl,krita-bureau,sauvegarde,stack,stack-ghc-snapshot}
+        home/.local/bin/{fl,sauvegarde}
         home/.config/hypr/scripts/*.sh
     )
 
@@ -267,11 +267,7 @@ cmd_apply() {
 
     fix_ssh_permissions
 
-    if [[ $OS == linux ]]; then
-        ok "Terminé. Redémarrer docker si sa config a changé."
-    else
-        ok "Terminé."
-    fi
+    ok "Terminé."
 }
 
 refuse_if_repo_dirty() {
@@ -317,7 +313,6 @@ cmd_pull() {
 cmd_after_pull() {
     cmd_apply
     hm_switch
-    install_nerd_font
 
     info "nvim (plugins, parsers et paquets Mason manquants)..."
     nvim_maint install

@@ -32,10 +32,6 @@ dump() {
     rm -f "$err"
 }
 
-# Les kmod-* portent la version du noyau dans leur nom: akmod-* les reconstruit.
-pkg_dnf() { dnf repoquery --userinstalled --leaves --qf '%{name}\n' | grep -v '^kmod-' | sort -u; }
-pkg_dnf_repos() { dnf repolist --enabled | awk 'NR > 1 { print $1 }' | sort -u; }
-pkg_flatpak() { flatpak list --app --columns=application | sort -u; }
 pkg_brew() { brew leaves --installed-on-request; }
 pkg_brew_cask() { brew list --cask -1; }
 
@@ -138,7 +134,7 @@ export NPM_CONFIG_PREFIX="${NPM_CONFIG_PREFIX:-$HOME/.local}"
 system_npm() {
     local n
 
-    for n in /usr/bin/npm /opt/homebrew/bin/npm /usr/local/bin/npm; do
+    for n in /opt/homebrew/bin/npm /usr/local/bin/npm; do
         if [[ -x $n ]]; then
             echo "$n"
             return
@@ -180,13 +176,6 @@ export_packages() {
     local d="$PKG_DIR"
     mkdir -p "$d"
 
-    if have dnf; then
-        dump "$d/dnf.txt" pkg_dnf
-        dump "$d/dnf-repos.txt" pkg_dnf_repos
-    fi
-    if have flatpak; then
-        dump "$d/flatpak.txt" pkg_flatpak
-    fi
     if have brew; then
         dump "$d/brew.txt" pkg_brew
         dump "$d/brew-cask.txt" pkg_brew_cask
@@ -202,21 +191,6 @@ export_packages() {
     fi
 
     return 0
-}
-
-install_dnf_repos() {
-    local list="$PKG_DIR/dnf-repos.txt"
-    [[ -s $list ]] || return 0
-
-    info "Dépôts utilisés sur l'ancienne machine:"
-    tr '\n' ' ' <"$list"
-    echo
-
-    if ask "Ajouter ceux qu'on sait configurer (RPM Fusion, docker-ce, gh-cli) ?"; then
-        setup_dnf_repos "$list"
-    else
-        info "Les paquets venant de dépôts non configurés seront ignorés."
-    fi
 }
 
 install_npm_packages() {
@@ -237,20 +211,6 @@ install_npm_packages() {
 
 install_packages() {
     local d="$PKG_DIR"
-    local flathub_repo="https://dl.flathub.org/repo/flathub.flatpakrepo"
-
-    have dnf && install_dnf_repos
-
-    if [[ -s $d/dnf.txt ]] && have dnf && ask "Installer les paquets dnf ($(line_count "$d/dnf.txt")) ?"; then
-        xargs -a "$d/dnf.txt" sudo dnf install -y --skip-unavailable || fail "  échec des paquets dnf"
-    fi
-
-    if [[ -s $d/flatpak.txt ]] && have flatpak && ask "Installer les flatpaks ?"; then
-        {
-            sudo flatpak remote-add --if-not-exists flathub "$flathub_repo" &&
-                xargs -a "$d/flatpak.txt" flatpak install -y flathub
-        } || fail "  échec des flatpaks"
-    fi
 
     if [[ -s $d/brew.txt ]] && have brew && ask "Installer les paquets brew ($(line_count "$d/brew.txt")) ?"; then
         xargs brew install <"$d/brew.txt" || true
@@ -267,27 +227,3 @@ install_packages() {
     install_npm_packages
 }
 
-in_group() {
-    id -nG "$USER" | tr ' ' '\n' | grep -qx "$1"
-}
-
-setup_groups() {
-    [[ $DISTRO == fedora ]] || return 0
-
-    local missing=()
-    local g
-
-    for g in pipewire; do
-        getent group "$g" >/dev/null || continue
-        in_group "$g" || missing+=("$g")
-    done
-
-    ((${#missing[@]})) || return 0
-    ask "Ajouter $USER au groupe ${missing[*]} (temps réel pour l'audio) ?" || return 0
-
-    for g in "${missing[@]}"; do
-        sudo usermod -aG "$g" "$USER" || fail "  échec de l'ajout au groupe $g"
-    done
-
-    info "Pris en compte à la prochaine connexion (vérifier: ulimit -r)."
-}

@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# Nouvelle machine: outils, kitty, police, dépendances de nvim, tablette, réglages macOS
+# Nouvelle machine: outils, dépendances de nvim, réglages macOS
 
 rustup_list() {
     local f="$PKG_DIR/rustup.txt"
@@ -58,10 +58,6 @@ install_rust() {
 
 install_haskell() {
     if [[ ! -x $HOME/.ghcup/bin/ghcup ]] && ask "Installer Haskell (ghcup: GHC, cabal, stack, HLS) ?"; then
-        if [[ $OS == linux ]]; then
-            sudo dnf install -y gcc gcc-c++ gmp gmp-devel make ncurses ncurses-compat-libs xz perl
-        fi
-
         curl --proto '=https' --tlsv1.2 -sSf https://get-ghcup.haskell.org |
             BOOTSTRAP_HASKELL_NONINTERACTIVE=1 BOOTSTRAP_HASKELL_INSTALL_HLS=1 sh ||
             fail "  échec de ghcup"
@@ -79,13 +75,7 @@ install_node() {
     have fnm && return 0
     ask "Installer fnm et la dernière LTS de Node ?" || return 0
 
-    if [[ $OS == macos ]]; then
-        brew install fnm
-    else
-        curl -fsSL https://fnm.vercel.app/install |
-            bash -s -- --install-dir "$HOME/.local/bin" --skip-shell || fail "  échec de fnm"
-        PATH="$HOME/.local/bin:$PATH"
-    fi
+    brew install fnm || fail "  échec de fnm"
 
     if have fnm; then
         { fnm install --lts && fnm default lts-latest; } || fail "  échec de l'installation de Node"
@@ -100,7 +90,7 @@ install_deno() {
 }
 
 install_tools() {
-    if [[ $DISTRO == nixos ]]; then
+    if [[ $OS == linux ]]; then
         have rustup && install_rust_toolchains
         return 0
     fi
@@ -113,132 +103,13 @@ install_tools() {
     install_deno
 }
 
-install_kitty() {
-    local app="$HOME/.local/kitty.app"
-    local apps="$HOME/.local/share/applications"
-
-    [[ -x $app/bin/kitty ]] && return
-
-    info "Installation de kitty..."
-    if ! curl -fsSL https://sw.kovidgoyal.net/kitty/installer.sh | sh /dev/stdin launch=n; then
-        fail "  échec de l'installeur kitty"
-        return
-    fi
-
-    mkdir -p "$HOME/.local/bin" "$apps"
-    ln -sf "$app/bin/kitty" "$app/bin/kitten" "$HOME/.local/bin/"
-    cp "$app/share/applications/kitty.desktop" "$app/share/applications/kitty-open.desktop" "$apps/"
-
-    local icon="$app/share/icons/hicolor/256x256/apps/kitty.png"
-    sed -i "s|Icon=kitty|Icon=$icon|g; s|Exec=kitty|Exec=$app/bin/kitty|g" \
-        "$apps/kitty.desktop" "$apps/kitty-open.desktop"
-}
-
-setup_dnf_repos() {
-    local list=$1
-    local fedora
-    fedora="$(rpm -E %fedora)"
-
-    local rpmfusion="https://mirrors.rpmfusion.org"
-    local docker_repo="https://download.docker.com/linux/fedora/docker-ce.repo"
-    local gh_repo="https://cli.github.com/packages/rpm/gh-cli.repo"
-
-    if grep -q '^rpmfusion-free' "$list"; then
-        sudo dnf install -y "$rpmfusion/free/fedora/rpmfusion-free-release-$fedora.noarch.rpm" ||
-            fail "  échec de RPM Fusion free"
-    fi
-
-    if grep -q '^rpmfusion-nonfree' "$list"; then
-        sudo dnf install -y "$rpmfusion/nonfree/fedora/rpmfusion-nonfree-release-$fedora.noarch.rpm" ||
-            fail "  échec de RPM Fusion nonfree"
-    fi
-
-    if grep -q '^docker-ce' "$list" && [[ ! -f /etc/yum.repos.d/docker-ce.repo ]]; then
-        sudo dnf config-manager addrepo --from-repofile="$docker_repo" ||
-            fail "  échec du dépôt docker-ce"
-    fi
-
-    if grep -q '^gh-cli' "$list" && [[ ! -f /etc/yum.repos.d/gh-cli.repo ]]; then
-        sudo dnf config-manager addrepo --from-repofile="$gh_repo" ||
-            fail "  échec du dépôt gh-cli"
-    fi
-
-    return 0
-}
-
-github_latest() {
-    curl -fsSI --max-time 15 "https://github.com/$1/releases/latest" 2>/dev/null |
-        awk -F/ 'tolower($1) ~ /^location:/ { print $NF }' |
-        tr -d '\r' || true
-}
-
-download_verified() {
-    local dir=$1
-    local url=$2
-    local archive=$3
-    local sums=$4
-
-    curl -fsSL -o "$dir/$archive" "$url/$archive" &&
-        curl -fsSL -o "$dir/$sums" "$url/$sums" &&
-        (cd "$dir" && grep " ${archive//./\\.}\$" "$sums" | sha256sum -c --quiet -)
-}
-
-install_nerd_font() {
-    [[ $OS == linux ]] || return 0
-
-    local dest="$HOME/.local/share/fonts/JetBrainsMonoNerdFont"
-    local latest current
-    latest="$(github_latest ryanoasis/nerd-fonts)"
-    current="$(cat "$dest/.version" 2>/dev/null || true)"
-
-    if [[ -z $latest ]]; then
-        [[ -n $current ]] && return 0
-        fail "  dernière version de JetBrainsMono Nerd Font introuvable (hors ligne ?)"
-        return 0
-    fi
-    [[ $current == "$latest" ]] && return 0
-
-    info "JetBrainsMono Nerd Font: ${current:-absente} → $latest..."
-
-    local url="https://github.com/ryanoasis/nerd-fonts/releases/download/$latest"
-    local tmp
-    tmp="$(mktemp -d)"
-
-    mkdir -p "$tmp/font"
-
-    if download_verified "$tmp" "$url" JetBrainsMono.tar.xz SHA-256.txt &&
-        tar -xJf "$tmp/JetBrainsMono.tar.xz" -C "$tmp/font" --wildcards '*.ttf'; then
-        echo "$latest" >"$tmp/font/.version"
-
-        rm -rf "$dest"
-        mkdir -p "$(dirname "$dest")"
-        mv "$tmp/font" "$dest"
-        fc-cache -f "$dest" >/dev/null
-
-        ok "  installée: relancez kitty pour utiliser ces polices"
-    else
-        fail "  téléchargement impossible, police à installer à la main"
-    fi
-
-    rm -rf "$tmp"
-}
-
 install_base() {
+    [[ $OS == macos ]] || return 0
+    have brew || die "Homebrew introuvable (bootstrap.sh l'installe)"
+
     info "Installation des dépendances de base..."
-
-    if [[ $OS == macos ]]; then
-        have brew || die "Homebrew introuvable (bootstrap.sh l'installe)"
-
-        brew install git rsync bash fish neovim gitleaks
-        brew install --cask kitty font-jetbrains-mono-nerd-font
-    elif [[ $DISTRO == fedora ]]; then
-        sudo dnf install -y git rsync fish neovim gitleaks
-        install_kitty
-        install_nerd_font
-    else
-        install_nerd_font
-        return
-    fi
+    brew install git rsync bash fish neovim gitleaks
+    brew install --cask kitty font-jetbrains-mono-nerd-font
 
     install_nvim_deps
 }
@@ -253,49 +124,7 @@ install_base() {
 #   lazygit                <leader>gg
 install_nvim_deps() {
     info "Dépendances de la config nvim..."
-
-    if [[ $OS == macos ]]; then
-        brew install go node tree-sitter-cli imagemagick ffmpeg
-        return
-    fi
-
-    local deps=(
-        golang /usr/bin/npm /usr/bin/python3 /usr/bin/tree-sitter gcc make unzip
-        /usr/bin/magick /usr/bin/ffmpeg /usr/bin/ffprobe /usr/bin/wl-copy
-    )
-    sudo dnf install -y "${deps[@]}"
-}
-
-# Télécommande XP-Pen ACK05 (tablette Deco Pro XLW). Le correctif HID-BPF de Fedora
-# (udev-hid-bpf) ne se charge plus sur le noyau 7.3. Celui de ~/src/hid-bpf-ack05 est compilé
-# pour le noyau en cours, puis installé dans /etc/udev-hid-bpf avec sa règle udev.
-# À relancer quand, après un nouveau noyau, la télécommande renvoie ses raccourcis d'usine.
-XPPEN_DIR="$HOME/src/hid-bpf-ack05"
-
-build_xppen_fix() {
-    make -C "$XPPEN_DIR" clean &&
-        make -C "$XPPEN_DIR" &&
-        sudo make -C "$XPPEN_DIR" install
-}
-
-cmd_tablette() {
-    [[ $DISTRO == fedora ]] || die "dot tablette: Fedora seulement (sous NixOS: nixos/faith/tablette.nix)"
-    [[ -f $XPPEN_DIR/Makefile ]] || die "$(pretty "$XPPEN_DIR") absent: « dot apply » d'abord"
-
-    info "Correctif de la télécommande XP-Pen (noyau $(uname -r))..."
-
-    if ! sudo dnf install -y clang llvm bpftool make udev-hid-bpf; then
-        fail "  dépendances du correctif XP-Pen"
-        return
-    fi
-
-    if ! build_xppen_fix; then
-        fail "  correctif XP-Pen: échec de la compilation ou de l'installation"
-        return
-    fi
-
-    sudo udevadm control --reload
-    ok "  installé: débrancher et rebrancher la télécommande (ou son dongle)"
+    brew install go node tree-sitter-cli imagemagick ffmpeg
 }
 
 cmd_defaults() {
@@ -306,17 +135,9 @@ cmd_defaults() {
     ok "Réglages appliqués (l'apparence et le clavier peuvent demander de rouvrir la session)."
 }
 
-login_shell() {
-    if [[ $OS == macos ]]; then
-        dscl . -read "/Users/$USER" UserShell | awk '{ print $2 }'
-    else
-        getent passwd "$USER" | cut -d: -f7
-    fi
-}
-
 switch_to_fish() {
-    [[ $DISTRO == nixos ]] && return 0
-    [[ $(login_shell) == */fish ]] && return 0
+    [[ $OS == linux ]] && return 0
+    [[ $(dscl . -read "/Users/$USER" UserShell | awk '{ print $2 }') == */fish ]] && return 0
     ask "Passer à fish comme shell par défaut ?" || return 0
 
     local fish
@@ -340,25 +161,13 @@ nix_bin() {
 }
 
 install_nix() {
-    if [[ $OS == macos ]]; then
-        nix_bin >/dev/null && return 0
-        info "Nix (installeur officiel)..."
-        sh <(curl -fsSL https://nixos.org/nix/install) --daemon </dev/tty
-        return
-    fi
-
-    sudo dnf install -y nix nix-daemon policycoreutils-python-utils || return 1
-
-    # /nix n'a pas d'étiquette SELinux donc sans cette règle, systemd ne peut pas y créer le socket
-    if ! sudo semanage fcontext -l -C | grep -q '/nix/var/nix/daemon-socket'; then
-        sudo semanage fcontext -a -t var_run_t '/nix/var/nix/daemon-socket(/.*)?' || return 1
-    fi
-    sudo restorecon -R /nix/var/nix/daemon-socket || return 1
-    sudo systemctl enable --now nix-daemon.socket
+    nix_bin >/dev/null && return 0
+    info "Nix (installeur officiel)..."
+    sh <(curl -fsSL https://nixos.org/nix/install) --daemon </dev/tty
 }
 
 hm_switch() {
-    if [[ $DISTRO == nixos ]]; then
+    if [[ $OS == linux ]]; then
         info "nixos-rebuild switch (système et home-manager)..."
         sudo nixos-rebuild switch --flake "$REPO_DIR#$(hostname -s)" ||
             fail "  échec de nixos-rebuild (une config $(hostname -s) existe-t-elle dans flake.nix ?)"
@@ -380,7 +189,7 @@ hm_switch() {
 }
 
 setup_home_manager() {
-    if [[ $DISTRO == nixos ]]; then
+    if [[ $OS == linux ]]; then
         hm_switch
         return 0
     fi
@@ -427,17 +236,12 @@ cmd_install() {
     install_tools
     install_packages
     cmd_apply
-    setup_groups
 
     info "nvim (plugins, parsers, paquets Mason)..."
     nvim_maint install
 
     if [[ $OS == macos ]]; then
         cmd_defaults
-    fi
-
-    if [[ $DISTRO == fedora && -f $XPPEN_DIR/Makefile ]] && ask "Installer le correctif de la télécommande XP-Pen ?"; then
-        cmd_tablette
     fi
 
     install_dot_command

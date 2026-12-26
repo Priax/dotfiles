@@ -110,7 +110,6 @@ entries() {
 
         case $tag in
         linux | macos) [[ $tag == "$OS" ]] || continue ;;
-        fedora | nixos) [[ $tag == "$DISTRO" ]] || continue ;;
         esac
 
         line="$(trim "${line%%#*}")"

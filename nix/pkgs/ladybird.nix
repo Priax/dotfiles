@@ -5,10 +5,12 @@
   rpmextract,
   autoPatchelfHook,
   dbus,
+  ffmpeg,
   glib,
   libdrm,
   libglvnd,
   libpulseaudio,
+  libva,
   libxcb,
   libxcb-wm,
   pipewire,
@@ -61,6 +63,11 @@ stdenv.mkDerivation {
       --replace-fail /opt/ladybird $out
     runHook postInstall
   '';
+
+  runtimeDependencies = map lib.getLib [
+    ffmpeg
+    libva
+  ];
 
   # Facultatives, pour les manettes
   autoPatchelfIgnoreMissingDeps = [

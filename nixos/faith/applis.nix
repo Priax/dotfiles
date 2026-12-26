@@ -1,4 +1,8 @@
-{ pkgs, ... }:
+{
+  pkgs,
+  ladybird-panneaux,
+  ...
+}:
 
 {
   environment.systemPackages =
@@ -12,7 +16,7 @@
       godot
       kitty
       krita
-      (callPackage ../../nix/pkgs/ladybird.nix { })
+      ladybird-panneaux
       libreoffice-qt
       mediawriter
       mpv

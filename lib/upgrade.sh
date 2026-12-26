@@ -1,21 +1,6 @@
 # shellcheck shell=bash
 # dot upgrade
 
-upgrade_kitty() {
-    local app="$HOME/.local/kitty.app"
-    [[ -x $app/bin/kitty ]] || return 0
-
-    local current latest
-    current="v$("$app/bin/kitty" --version | awk '{ print $2 }')"
-    latest="$(github_latest kovidgoyal/kitty)"
-
-    [[ -n $latest && $current != "$latest" ]] || return 0
-
-    info "kitty: $current → $latest..."
-    curl -fsSL https://sw.kovidgoyal.net/kitty/installer.sh | sh /dev/stdin launch=n ||
-        fail "  échec de la mise à jour de kitty"
-}
-
 npm_pinned() {
     pkg_npm | { grep '.@' || true; } | sed 's/@[^@]*$//'
 }
@@ -23,7 +8,7 @@ npm_pinned() {
 # Met à jour seulement les paquets npm globaux en retard.
 # Deux exceptions:
 # - les préversions notées nom@version par pkg_npm, qui passeraient à la dernière stable;
-# - npm lui-même, qui suit Node (dnf upgrade, brew upgrade).
+# - npm lui-même, qui suit Node (brew upgrade).
 npm_outdated() {
     local npm=$1
     local pinned
@@ -59,21 +44,10 @@ upgrade_npm() {
 }
 
 upgrade_system() {
+    [[ $OS == macos ]] || return 0
+
     info "Paquets système..."
-
-    if [[ $OS == macos ]]; then
-        { brew update && brew upgrade; } || fail "  échec de brew upgrade"
-    elif [[ $DISTRO == fedora ]]; then
-        sudo dnf upgrade --refresh || fail "  dnf: mise à jour interrompue"
-
-        if have flatpak; then
-            flatpak update -y || fail "  échec de flatpak update"
-        fi
-
-        upgrade_kitty
-    fi
-
-    install_nerd_font
+    { brew update && brew upgrade; } || fail "  échec de brew upgrade"
 }
 
 upgrade_rust() {
@@ -82,7 +56,7 @@ upgrade_rust() {
     info "Rust (toolchains, puis outils cargo)..."
     rustup update || fail "  échec de rustup update"
 
-    if have cargo; then
+    if [[ $OS == macos ]] && have cargo; then
         install_cargo_tools <(pkg_cargo)
     fi
 }
@@ -121,9 +95,10 @@ upgrade_node() {
 }
 
 upgrade_deno() {
-    have deno || return 0
+    local deno="$HOME/.deno/bin/deno"
+    [[ -x $deno ]] || return 0
 
-    deno upgrade || fail "  échec de deno upgrade"
+    "$deno" upgrade || fail "  échec de deno upgrade"
 }
 
 # GOTOOLCHAIN=auto ajoute chaque version demandée sans jamais retirer l'ancienne
@@ -145,46 +120,63 @@ clean_go_toolchains() {
     done
 }
 
-new_kernel_installed() {
-    [[ $DISTRO == fedora ]] || return 1
-    [[ -f /etc/udev-hid-bpf/0010-XPPen__ACK05.bpf.o ]] || return 1
-
-    local newest
-    newest="$(rpm -q --last kernel-core 2>/dev/null | head -1)"
-
-    [[ $newest != *"$(uname -r)"* ]]
-}
-
-# Une version qui ne se construit pas bloquerait tout le système: dans ce cas, garder l'ancienne
 upgrade_ladybird() {
     [[ $OS == linux ]] || return 0
 
     local nix=$1
-    local pin="$REPO_DIR/nix/pkgs/ladybird.json"
-    local old
-    old="$(<"$pin")"
+    local pkgs="$REPO_DIR/nix/pkgs"
+    local old error=""
+    old="$(mktemp -d)"
+    cp "$REPO_DIR/flake.lock" "$pkgs"/ladybird{.json,-cargo.lock} "$old"
 
-    python3 -I "$REPO_DIR/lib/update-ladybird.py" "$pin" || {
-        fail "  échec de la recherche d'une version de Ladybird"
-        return 0
-    }
-    [[ $(<"$pin") != "$old" ]] || return 0
+    info "Ladybird..."
+    if ! python3 -I "$REPO_DIR/lib/update-ladybird.py" "$pkgs"; then
+        error="échec de la recherche d'une version de Ladybird"
+    elif cmp -s "$old/ladybird.json" "$pkgs/ladybird.json"; then
+        info "  à jour"
+    elif ! "$nix" flake update --flake "$REPO_DIR" nixpkgs-ladybird ||
+        ! "$nix" build --no-link "$REPO_DIR#ladybird-panneaux"; then
+        error="la nouvelle version de Ladybird ne se construit pas avec les panneaux, l'ancienne est gardée"
+    fi
 
-    "$nix" --extra-experimental-features 'nix-command flakes' build --no-link "$REPO_DIR#ladybird" || {
-        printf '%s\n' "$old" >"$pin"
-        fail "  la nouvelle version de Ladybird ne se construit pas, l'ancienne est gardée"
-    }
+    if [[ -n $error ]]; then
+        cp "$old/flake.lock" "$REPO_DIR/"
+        cp "$old"/ladybird* "$pkgs/"
+        fail "  $error"
+    fi
+    rm -rf "$old"
+}
+
+flake_inputs() {
+    python3 -I -c '
+import json, sys
+
+lock = json.load(open(sys.argv[1]))
+print(*lock["nodes"][lock["root"]]["inputs"], sep="\n")
+' "$REPO_DIR/flake.lock"
 }
 
 upgrade_nix() {
     local nix
     nix="$(nix_bin)" || return 0
+    local -x NIX_CONFIG="extra-experimental-features = nix-command flakes"
 
     info "Nix (flake.lock)..."
-    "$nix" --extra-experimental-features 'nix-command flakes' flake update --flake "$REPO_DIR" || {
+    local old inputs
+    old="$(<"$REPO_DIR/flake.lock")"
+    mapfile -t inputs < <(flake_inputs | grep -vx nixpkgs-ladybird)
+
+    "$nix" flake update --flake "$REPO_DIR" "${inputs[@]}" || {
         fail "  échec de nix flake update"
         return 0
     }
+
+    if [[ $OS == linux ]] &&
+        ! "$nix" build --no-link "$REPO_DIR#nixosConfigurations.$(hostname -s).config.system.build.toplevel"; then
+        printf '%s\n' "$old" >"$REPO_DIR/flake.lock"
+        fail "  le système ne se construit pas avec les nouvelles versions, les anciennes sont gardées"
+    fi
+
     upgrade_ladybird "$nix"
     hm_switch
 }
@@ -201,10 +193,6 @@ cmd_upgrade() {
     info "nvim (plugins, parsers, paquets Mason)..."
     nvim_maint upgrade
     clean_go_toolchains
-
-    if new_kernel_installed; then
-        info "Nouveau noyau: après le redémarrage, « dot tablette » si la télécommande XP-Pen ne marche plus."
-    fi
 
     ok "Terminé. lazy-lock.json et flake.lock ont pu changer: « dot push » pour les enregistrer."
 }
