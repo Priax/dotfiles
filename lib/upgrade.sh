@@ -156,6 +156,16 @@ print(*lock["nodes"][lock["root"]]["inputs"], sep="\n")
 ' "$REPO_DIR/flake.lock"
 }
 
+show_nix_changes() {
+    local old=$1
+    local new
+    new="$(readlink -f /run/current-system)"
+    [[ $old != "$new" ]] && have nvd || return 0
+
+    info "Paquets Nix changés:"
+    nvd diff "$old" "$new" || fail "  échec de nvd"
+}
+
 upgrade_nix() {
     local nix
     nix="$(nix_bin)" || return 0
@@ -178,7 +188,11 @@ upgrade_nix() {
     fi
 
     upgrade_ladybird "$nix"
+
+    local before
+    before="$(readlink -f /run/current-system || true)"
     hm_switch
+    [[ $OS != linux ]] || show_nix_changes "$before"
 }
 
 cmd_upgrade() {

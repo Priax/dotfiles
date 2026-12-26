@@ -412,3 +412,9 @@ for _, layer in ipairs({
 		ignore_alpha = layer == "widgets" and 0.6 or 0.3,
 	})
 end
+
+hl.layer_rule({
+	name = "no-anim-selection",
+	match = { namespace = "^selection$" },
+	no_anim = true,
+})

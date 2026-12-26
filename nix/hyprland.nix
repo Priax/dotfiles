@@ -19,7 +19,6 @@ in
 {
   home.packages = with pkgs; [
     adwaita-icon-theme
-    bibata-cursors
     blueman
     brightnessctl
     cliphist
@@ -59,6 +58,32 @@ in
     zenity
   ];
   fonts.fontconfig.enable = true;
+  gtk = {
+    enable = true;
+    colorScheme = "dark";
+    font = {
+      name = "Noto Sans";
+      size = 10;
+    };
+    theme = {
+      name = "Catppuccin-GTK-Dark";
+      package = pkgs.magnetic-catppuccin-gtk;
+    };
+    gtk4.theme = config.gtk.theme;
+    iconTheme = {
+      name = "Tela-circle-dark";
+      package = pkgs.tela-circle-icon-theme;
+    };
+    cursorTheme = {
+      name = "Bibata-Modern-Classic";
+      package = pkgs.bibata-cursors;
+      size = 24;
+    };
+  };
+  qt = {
+    enable = true;
+    platformTheme.name = "gtk3";
+  };
   xdg.configFile =
     lib.genAttrs
       [

@@ -17,7 +17,6 @@
     jq
     man-pages
 
-    # Dépendances de la config nvim (voir install_nvim_deps de dot)
     go
     tree-sitter
     imagemagick
@@ -66,6 +65,7 @@
     neovim
     nginx
     nmap
+    nvd
     opensc
     paps
     patchelf
@@ -89,6 +89,7 @@
     whois
     wineWow64Packages.staging
     winetricks
+    yt-dlp
 
     rustup
     cargo-audit
@@ -108,6 +109,7 @@
     wasm-pack
     ghc
     cabal-install
+    haskellPackages.cabal-fmt
     stack
     haskell-language-server
     nodejs_24

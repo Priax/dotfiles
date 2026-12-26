@@ -29,7 +29,6 @@
       vlc
     ]
     ++ (with kdePackages; [
-      kcalc
       kdenlive
     ]);
 
