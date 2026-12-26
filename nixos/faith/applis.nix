@@ -33,6 +33,11 @@
       kdenlive
     ]);
 
+  xdg.terminal-exec = {
+    enable = true;
+    settings.default = [ "kitty.desktop" ];
+  };
+
   networking.networkmanager.enable = true;
   users.users.priax.extraGroups = [ "networkmanager" ];
 

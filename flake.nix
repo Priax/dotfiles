@@ -95,19 +95,6 @@
           }
         ];
       };
-      nixosConfigurations.essai = nixpkgs.lib.nixosSystem {
-        modules = [
-          ./nixos/essai-hyprland.nix
-          home-manager.nixosModules.home-manager
-          {
-            home-manager = {
-              useGlobalPkgs = true;
-              useUserPackages = true;
-              extraSpecialArgs.dotfiles = "/mnt/dotfiles";
-            };
-          }
-        ];
-      };
       nixosConfigurations.cle-usb = nixpkgs.lib.nixosSystem {
         modules = [
           ./nixos/cle-usb.nix
