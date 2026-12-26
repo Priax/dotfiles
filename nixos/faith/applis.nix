@@ -18,8 +18,10 @@
       krita
       ladybird-panneaux
       libreoffice-qt
+      localsend
       mediawriter
       (mpv.override { scripts = [ mpvScripts.mpris ]; })
+      olympus
       pdfpc
       qFlipper
       retroarch
@@ -80,7 +82,25 @@
       enable = true;
       libraries = with pkgs; [
         alsa-lib
+        fontconfig
+        freetype
         icu
+        libGL
+        libpulseaudio
+        libx11
+        libxcb
+        libxcursor
+        libxext
+        libxfixes
+        libxi
+        libxinerama
+        libxkbcommon
+        libxrandr
+        libxrender
+        libxtst
+        pipewire
+        vulkan-loader
+        wayland
       ];
     };
     firefox.enable = true;

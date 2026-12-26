@@ -120,6 +120,7 @@ end
 
 hl.env("XCURSOR_THEME", "Bibata-Modern-Classic")
 hl.env("XCURSOR_SIZE", "24")
+hl.env("STEAM_SCREEN_SCALE", "1.25")
 hl.env(
 	"NEWT_COLORS",
 	"root=white,black;window=white,black;border=magenta,black;shadow=black,black;"
@@ -129,6 +130,7 @@ hl.env(
 )
 
 hl.on("hyprland.start", function()
+	hl.exec_cmd("gnome-keyring-daemon --start --components=secrets")
 	hl.exec_cmd(scripts .. "set-wallpaper.sh; waybar & mako & qs -d")
 	hl.exec_cmd("hyprsunset")
 	hl.exec_cmd("wl-paste --watch cliphist store")
@@ -164,6 +166,7 @@ hl.config({
 		kb_variant = "oss",
 		tablet = { output = "current" },
 	},
+	xwayland = { force_zero_scaling = true },
 	ecosystem = { no_update_news = true, no_donation_nag = true },
 	misc = {
 		disable_hyprland_logo = true,

@@ -103,6 +103,10 @@ in
         [Default Applications]
         application/pdf=org.pwmt.zathura.desktop
         text/markdown=kitty-open.desktop
+        x-scheme-handler/http=org.ladybird.Ladybird.desktop
+        x-scheme-handler/https=org.ladybird.Ladybird.desktop
+        text/html=org.ladybird.Ladybird.desktop
+        application/xhtml+xml=org.ladybird.Ladybird.desktop
       '';
     };
 }

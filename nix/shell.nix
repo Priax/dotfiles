@@ -39,12 +39,9 @@ in
 
     sessionVariablesExtra = ''
       export PATH="$PATH:$GOPATH/bin:$HOME/.cabal/bin"
-      # Android en ligne de commande, sans Android Studio (Linux)
       if [ -d "$HOME/Android/Sdk" ]; then
         export ANDROID_HOME="$HOME/Android/Sdk"
-        # React Native compile avec un JDK 17
         export JAVA_HOME="$HOME/.local/share/jdk/jdk-17.0.21.1+2"
-        # scrcpy prend l'adb du SDK, sinon les deux versions se coupent mutuellement
         export ADB="$ANDROID_HOME/platform-tools/adb"
         export PATH="$JAVA_HOME/bin:$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator"
       fi
