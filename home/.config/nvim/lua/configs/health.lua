@@ -22,10 +22,14 @@ local tools = {
     { { "ffmpeg" }, "aperçu des vidéos (miniatures)" },
     { { "ffprobe" }, "aperçu des vidéos (infos)" },
     { is_mac and { "pbcopy" } or { "wl-copy", "xclip" }, "presse-papiers système (clipboard=unnamedplus)" },
-    { { "rust-analyzer" }, "LSP Rust (rustup component add rust-analyzer)" },
+    { { "rust-analyzer" }, "LSP Rust (rustup component add rust-analyzer rust-src)", probe = true },
     { { "haskell-language-server-wrapper" }, "haskell-tools (ghcup install hls)" },
     { { "cabal-fmt" }, "formatage des .cabal (haskell-tools)" },
 }
+
+local function runs(name)
+    return vim.system({ name, "--version" }):wait(5000).code == 0
+end
 
 local function check_tools()
     health.start "Outils externes"
@@ -33,7 +37,7 @@ local function check_tools()
         local names, purpose, required = tool[1], tool[2], tool[3]
         local found
         for _, name in ipairs(names) do
-            if vim.fn.executable(name) == 1 then
+            if vim.fn.executable(name) == 1 and (not tool.probe or runs(name)) then
                 found = name
                 break
             end
