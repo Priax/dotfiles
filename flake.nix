@@ -45,22 +45,10 @@
           }
         ];
       };
-      devShells.${system}.zephyr =
-        let
-          zephyr = zephyr-nix.packages.${system};
-        in
-        pkgs.mkShell {
-          packages = [
-            (zephyr.sdk.override { targets = [ "arm-zephyr-eabi" ]; })
-            zephyr.pythonEnv
-            zephyr.hosttools-nix
-            pkgs.cmake
-            pkgs.ninja
-          ];
-          shellHook = ''
-            export ZEPHYR_BASE=$HOME/zephyrproject/zephyr
-          '';
-        };
+      devShells.${system} = import ./nix/devshells.nix {
+        inherit pkgs;
+        zephyr = zephyr-nix.packages.${system};
+      };
       formatter.${system} = pkgs.nixfmt-tree;
 
       packages.${system} = {

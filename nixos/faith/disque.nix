@@ -47,6 +47,7 @@ in
     };
     kernelModules = [ "kvm-intel" ];
   };
+  services.btrfs.autoScrub.enable = true;
   fileSystems = {
     "/" = sousVolume "root";
     "/home" = sousVolume "home";

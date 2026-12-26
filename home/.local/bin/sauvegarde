@@ -138,6 +138,7 @@ sauvegarder() {
         printf 'ÉCHEC: %s\n' "${ECHECS[@]}" >&2
         exit 1
     fi
+    touch "$HOME/.local/state/sauvegarde"
     echo "Sauvegarde terminée."
 }
 

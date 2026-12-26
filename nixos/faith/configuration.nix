@@ -7,6 +7,7 @@
     ./embarque.nix
     ./services.nix
     ./applis.nix
+    ./materiel.nix
     ./disque.nix
   ];
 

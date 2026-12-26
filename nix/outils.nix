@@ -1,6 +1,8 @@
 { pkgs, ... }:
 
 {
+  home.sessionPath = [ "$HOME/.local/share/fnm/aliases/default/bin" ];
+
   home.packages = with pkgs; [
     gcc
     gnumake
@@ -58,12 +60,10 @@
     libtool
     llvm
     ltrace
-    mariadb
     minicom
     mtr
     nasm
     neovim
-    nginx
     nmap
     nvd
     opensc
@@ -85,7 +85,6 @@
     tree
     uv
     valgrind
-    valkey
     whois
     wineWow64Packages.staging
     winetricks
@@ -103,20 +102,11 @@
     cargo-tauri
     cargo-watch
     microserver
-    sqlx-cli
     trunk
     twiggy
     wasm-pack
-    ghc
-    cabal-install
-    haskellPackages.cabal-fmt
-    stack
-    haskell-language-server
-    nodejs_24
-    nest-cli
+    fnm
     npm-check-updates
-    pm2
-    wrangler
     ngrok
     deno
 
@@ -133,13 +123,7 @@
         collection-formatsextra
         collection-games
         collection-humanities
-        collection-langarabic
         collection-langchinese
-        collection-langcyrillic
-        collection-langgreek
-        collection-langjapanese
-        collection-langkorean
-        collection-langother
         collection-latexextra
         collection-music
         collection-pstricks

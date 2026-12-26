@@ -1,22 +1,20 @@
 # dotfiles
 
-Ma config sur Fedora et macOS: bash, fish, git, nvim, kitty, docker…
-Synchronisée par `dot`, sauf une partie gérée par home-manager (Nix), voir [Nix](#nix).
+Ma config: NixOS et Hyprland sur `faith`, macOS sur `sylvestre`. Nix gère presque tout, `dot` fait la
+synchro git et ce que Nix ne gère pas.
 
 ## Organisation
 
 ```
-manifest     les fichiers suivis, un par ligne (dossier si la ligne finit par /)
-dot          le script de synchro
-lib/         son code: common, sync, packages, install, nvim (+ nvim_maint.lua), upgrade, clean
-home/        copie de ~           (ex: home/.config/fish/config.fish)
-system/      copie de /, en sudo  (ex: system/etc/docker/daemon.json)
-firefox/     copie du profil Firefox par défaut (ex: firefox/chrome/userChrome.css)
-packages/    listes de paquets: linux/ (dnf, flatpak…), macos/ (brew…)
-flake.nix    les configs home-manager et NixOS, le devShell zephyr et les paquets maison
-home.nix     le module commun, qui importe ceux de nix/
-nix/         les modules home-manager, un par sujet, et les paquets maison (pkgs/)
-nixos/       la config NixOS de faith, en préparation (testée en VM)
+flake.nix    les configs des machines et de la clé USB
+nixos/       le système: faith/, hyprland.nix, cle-usb.nix
+home.nix     le module home-manager commun aux deux machines
+nix/         les modules home-manager, un par sujet, les devShells et les paquets maison (pkgs/)
+home/        les fichiers de ~ (ex: home/.config/hypr)
+firefox/     userChrome.css et user.js
+dot, lib/    le script de synchro et son code
+manifest     les fichiers que dot copie lui-même
+packages/    listes de paquets hors Nix (brew, cargo, npm)
 ```
 
 ## Utilisation
@@ -25,124 +23,71 @@ nixos/       la config NixOS de faith, en préparation (testée en VM)
 dot status     # ce qui a changé
 dot diff mime  # le détail, filtré sur « mime »
 dot push       # machine → repo, commit, push
-dot pull       # git pull, puis repo → machine et plugins nvim
-dot upgrade    # met tout à jour
+dot pull       # git pull, puis repo → machine
+dot upgrade    # met tout à jour, puis dot push pour enregistrer les versions
 dot clean      # fait de la place
-dot defaults   # macOS: réglages système (aussi lancé par dot install)
-dot tablette   # Fedora: correctif de la télécommande XP-Pen, à relancer après un nouveau noyau
-               # si elle ne marche plus
+dot defaults   # macOS: réglages système
 ```
 
-`dot pull` sauvegarde dans `~/dotfiles_backup/` ce qu'il remplace. Il refuse d'écraser un fichier
-modifié sur la machine: il faut d'abord le pousser avec `dot push`.
-
-Après `dot upgrade`, faire `dot push` pour envoyer les nouvelles versions (`flake.lock`,
-`lazy-lock.json`…).
-
-`dot clean` vide les caches et retire les plugins sortis de la config nvim sans demander. Pour le
-reste, il montre ce qu'il compte supprimer et demande.
-
-Les dossiers du manifest sont copiés en miroir dans les deux sens: `dot apply` retire aussi de la
-machine ce qui n'est plus dans le repo (après sauvegarde), sauf les fichiers exclus comme
-`vmlinux.h`.
-
-Le repo est public. `dot push` annule le commit s'il trouve un secret, et demande confirmation si
-`shellcheck` signale un problème dans les scripts.
-
-## Le manifest
-
-- Suivre un nouveau fichier: l'ajouter au manifest, puis `dot push`.
-- Fichier propre à un OS: `# linux` ou `# macos` en fin de ligne; à une distribution: `# fedora`
-  ou `# nixos`. Sous NixOS, `dot` saute dnf, SELinux, l'installation de Nix et `dot tablette`, et
-  `dot pull`/`dot upgrade` lancent `nixos-rebuild switch` à la place de `home-manager switch`.
-- Fichier du profil Firefox (Mac seulement): `firefox:chemin`, le dossier du profil est retrouvé
-  dans `profiles.ini`.
-- Un fichier géré par home-manager ne doit pas être dans le manifest: les deux se battraient.
+`dot pull` refuse d'écraser un fichier modifié sur la machine. Le repo est public: `dot push` annule le
+commit s'il trouve un secret.
 
 ## Nix
 
-home-manager gère ce qui est dans `home.nix` et `nix/`.
-
-Le devShell `zephyr` (zephyr-nix) apporte le SDK Zephyr (cible ARM), west, cmake, ninja et
-openocd, avec `ZEPHYR_BASE` sur `~/zephyrproject/zephyr`:
-`nix develop ~/delivery/dotfiles#zephyr -c fish`.
+`dot pull` et `dot upgrade` activent la config. À la main:
 
 ```sh
-home-manager build    # vérifie sans rien activer
-home-manager switch   # active (~/.config/home-manager est un lien vers ce repo)
-nix flake update      # avance les versions de flake.lock, puis switch et dot push
-nix-collect-garbage -d  # retire les anciennes générations du store
+sudo nixos-rebuild switch --flake ~/delivery/dotfiles#faith  # faith
+home-manager switch                                          # Mac
 ```
 
-Un `switch` est nécessaire après chaque changement de `home.nix`, de `nix/` ou d'un fichier qu'ils
-copient (ex: `home/.local/bin/fl`). Les fichiers dans `~` sont des liens en lecture seule vers
-`/nix/store`: on modifie le repo, pas `~`. Sauf nvim, kitty et fish, dont le dossier dans
-`~/.config` est un lien direct vers le repo.
+- Un nouveau fichier doit passer par `git add`, sinon Nix ne le voit pas.
+- nvim, kitty, fish, hypr, waybar, quickshell, mako… sont des liens directs vers le repo: pas besoin de
+  switch.
+- Un fichier géré par Nix ne doit pas être dans le manifest.
 
-Prendre un fichier jusque-là suivi par `dot`: l'ajouter dans `nix/`, le retirer du manifest,
-`git add`, puis `home-manager switch`, et supprimer le `.bak` (l'ancien fichier, renommé sur place).
+Les outils d'un seul type de projet sont dans un devShell: `haskell`, `web` ou `zephyr`. Pour Haskell,
+lancer nvim depuis le shell, sinon il ne trouve pas HLS.
+
+```sh
+nix develop ~/delivery/dotfiles#haskell -c fish
+```
 
 ## Sauvegarde
 
-Ce qui ne peut pas aller dans un repo public (clés SSH, données de Krita et FL Studio, bases
-PostgreSQL et MariaDB) est copié et chiffré par restic sur un disque externe, sous Linux:
+`sauvegarde` copie `~` (sauf les caches et autres exclusions, en tête du script), PostgreSQL, les volumes
+Docker et les Wi-Fi sur un disque externe, chiffrés par restic. Un rappel s'affiche au bout de 14 jours.
 
 ```sh
-ls /run/media/$USER                          # le nom du disque
-sauvegarde init /run/media/$USER/NOM         # une seule fois, choisir le mot de passe
+sauvegarde init /run/media/$USER/NOM         # une seule fois
 sauvegarde                                   # à chaque sauvegarde
 sauvegarde restic snapshots                  # les sauvegardes présentes
 sauvegarde restic restore latest --target ~  # tout remettre (remplace les fichiers actuels)
 ```
 
-Les chemins sauvegardés sont dans `~/.config/sauvegarde/liste` (non suivi, mais sauvegardé lui
-aussi). Après une restauration, les bases sont dans `~/sauvegarde-bases/`, à importer à la main. Sans
-le mot de passe, la sauvegarde est illisible: le garder ailleurs que sur la machine.
+Garder le mot de passe ailleurs que sur la machine: sans lui, la sauvegarde est illisible. Après une
+restauration, importer à la main ce qui est dans `~/sauvegarde-bases/`, puis supprimer ce dossier.
 
 ## Nouvelle machine
+
+Sur NixOS, installer d'abord le système depuis la clé USB. `nixos/faith/installer.sh` efface les
+partitions de `faith`: à adapter pour une autre machine. Ensuite, comme sur macOS:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Priax/dotfiles/main/bootstrap.sh | bash
 ```
 
-Même commande sur Fedora et macOS. Avant, ajouter dans `flake.nix` une config
-`utilisateur@machine` pour la nouvelle machine. Le script installe les outils, déploie les configs et
-demande avant d'installer les listes de paquets. Pour vérifier nvim ensuite: `:checkhealth configs`.
+À refaire à la main, sauf si la sauvegarde est restaurée:
 
-Pas suivi, à refaire à la main:
+- les clés SSH et `~/.ssh/hosts`, les clés GPG;
+- `~/.gitconfig` sur le Mac (git-lfs);
+- Firefox: le lancer une fois pour créer le profil, puis refaire un switch.
 
-- les clés SSH et les blocs `Host`, dans `~/.ssh/hosts` (inclus par le `~/.ssh/config` de
-  `nix/ssh.nix`);
-- les clés GPG: copier `~/.gnupg`, ou `gpg --export-secret-keys` puis `gpg --import`;
-- `~/.gitconfig`, pour ce qui est propre à une machine (git-lfs sur le Mac): la config commune est
-  dans `nix/git.nix`, et git lit `~/.gitconfig` après elle;
-- le profil Firefox (Linux): lancer Firefox une fois pour le créer, puis `home-manager switch`;
-- la touche du raccourci KDE qui amène Krita sur le bureau 4 (Linux). La commande « Ouvrir /
-  Bouger sur Krita » est posée par home-manager: Paramètres système → Clavier → Raccourcis, lui
-  donner <kbd>Meta+Ctrl+Alt+K</kbd>. Le bouton de la télécommande qui envoie ce raccourci est
-  déjà réglé par `kcminputrc`.
+## Hors de Nix
 
-## Applis à installer soi-même
-
-Ni paquet ni installeur scriptable:
-
-- Aseprite
-- Soulseek
-- Anki
-- STM32CubeIDE
-- wrk
-- Vesktop
-- Olympus
-- rouillo: binaire de la dernière release de github.com/Priax/Rouillo, dans `~/.local/bin`. Il se
-  met à jour tout seul, donc il reste hors de Nix.
-- FL Studio: prendre l'installeur dans l'archive Image-Line (forum, « FL Studio Installer
-  Archive »), puis `fl install <installeur.exe>`. Ensuite, débloquer avec le compte Image-Line et
-  réinstaller les plugins tiers (Waves Central, aussi avec `fl install`).
-
-## Applis installées, données à copier
-
-Installées par `dnf.txt`, mais leurs données ne sont pas suivies par `dot`:
-
-- Steam: se reconnecter et retélécharger les jeux (ou copier `~/.local/share/Steam/steamapps`).
-- Krita: réglages, brosses et ressources, remis par la [sauvegarde](#sauvegarde) (`~/.local/share/krita`
-  et `~/.config/kritarc`).
+- Rouillo: binaire de github.com/Priax/Rouillo dans `~/.local/bin`, il se met à jour tout seul.
+- FL Studio: `fl install <installeur.exe>`, avec l'installeur de l'archive Image-Line (forum), puis
+  débloquer avec le compte et réinstaller les plugins tiers.
+- osu!, Factorio et Android Studio: versions officielles, elles tournent grâce à `nix-ld`.
+- Aseprite: par Steam.
+- Soulseek et STM32CubeIDE.
