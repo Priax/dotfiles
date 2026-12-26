@@ -38,7 +38,15 @@ in
       plugins = [ pkgs.thunar-archive-plugin ];
     };
   };
-  security.pam.services.hyprlock = { };
+  security = {
+    pam.services.hyprlock = { };
+    wrappers.telecommande = {
+      source = lib.getExe pkgs.evsieve;
+      owner = "root";
+      group = "telecommande";
+      setgid = true;
+    };
+  };
   hardware = {
     bluetooth.enable = true;
     uinput.enable = true;
@@ -56,7 +64,7 @@ in
       percentageAction = 3;
     };
     udev.extraRules = ''
-      SUBSYSTEM=="input", KERNEL=="event*", ATTRS{id/vendor}=="28bd", ATTRS{id/product}=="0202", ENV{ID_INPUT_TABLET_PAD}=="1", GROUP="uinput", SYMLINK+="input/telecommande", TAG+="systemd", ENV{SYSTEMD_USER_WANTS}+="telecommande.service"
+      SUBSYSTEM=="input", KERNEL=="event*", ATTRS{id/vendor}=="28bd", ATTRS{id/product}=="0202", ENV{ID_INPUT_TABLET_PAD}=="1", GROUP="telecommande", SYMLINK+="input/telecommande", TAG+="systemd", ENV{SYSTEMD_USER_WANTS}+="telecommande.service"
     '';
   };
   systemd.user.services.telecommande = {
@@ -65,12 +73,15 @@ in
       ConditionPathExists = "/dev/input/telecommande";
     };
     serviceConfig.ExecStart = lib.concatStringsSep " " (
-      [ "${lib.getExe pkgs.evsieve} --input /dev/input/telecommande grab persist=exit" ]
+      [ "/run/wrappers/bin/telecommande --input /dev/input/telecommande grab persist=exit" ]
       ++ lib.mapAttrsToList (
         bouton: t: "--map btn:${bouton} ${lib.concatMapStringsSep " " (k: "key:${k}") t}"
       ) touches
       ++ [ "--output key rel name=telecommande" ]
     );
   };
-  users.users.priax.extraGroups = [ "uinput" ];
+  users = {
+    groups.telecommande = { };
+    users.priax.extraGroups = [ "uinput" ];
+  };
 }
