@@ -20,6 +20,7 @@
     "hyprland/workspaces": {
         "persistent-workspaces": { "*": 5 },
         "show-special": true,
+        "tooltip": false,
         "ignore-workspaces": ["special:fl"],
         "format": "{icon}",
         "format-icons": { "hidden": "󰈉" },

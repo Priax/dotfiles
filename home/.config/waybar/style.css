@@ -105,6 +105,7 @@ window#waybar.empty #window {
 
 tooltip {
   background: @solid_background;
+  color: @text;
   border: 1px solid @accent;
   border-radius: 10px;
 }
