@@ -8,6 +8,7 @@
 #   dot pull      git pull, puis apply
 #   dot install   nouvelle machine: dépendances, apply, paquets
 #   dot upgrade   met tout à jour: paquets, toolchains, outils, nvim
+#   dot ladybird  compile et teste le fork de Ladybird, puis propose de le pousser
 #   dot clean     retire paquets inutilisés et caches
 #   dot defaults  macOS: réglages système de packages/macos/defaults.sh
 
@@ -44,11 +45,13 @@ PKG_DIR="$REPO_DIR/packages/$OS"
 . "$REPO_DIR/lib/nvim.sh"
 # shellcheck source=lib/upgrade.sh
 . "$REPO_DIR/lib/upgrade.sh"
+# shellcheck source=lib/ladybird.sh
+. "$REPO_DIR/lib/ladybird.sh"
 # shellcheck source=lib/clean.sh
 . "$REPO_DIR/lib/clean.sh"
 
 usage() {
-    sed -n '2,13s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"
+    sed -n '2,14s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"
     exit "${1:-0}"
 }
 
@@ -71,6 +74,7 @@ main() {
     after-pull) cmd_after_pull ;;
     install) cmd_install ;;
     upgrade) cmd_upgrade ;;
+    ladybird) cmd_ladybird ;;
     clean) cmd_clean ;;
     defaults) cmd_defaults ;;
     -h | --help | help) usage ;;

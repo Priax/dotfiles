@@ -25,6 +25,7 @@ return {
                 cssls = {},
                 marksman = {},
                 biome = { enabled = false },
+                clangd = { cmd_env = { LC_ALL = "C" } },
                 nil_ls = {
                     mason = false,
                     settings = { ["nil"] = { nix = { flake = { autoArchive = true } } } },
@@ -73,6 +74,7 @@ return {
                     init_options = { typescript = {}, contentIntellisense = true },
                 },
             })
+            table.insert(opts.servers.clangd.cmd, "--query-driver=/nix/store/*/bin/*")
         end,
     },
     {

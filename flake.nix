@@ -56,6 +56,7 @@
         ladybird-panneaux =
           nixpkgs-ladybird.legacyPackages.${system}.callPackage ./nix/pkgs/ladybird-panneaux.nix
             { officiel = self.packages.${system}.ladybird; };
+        ladybird-essais = pkgs.callPackage ./nix/pkgs/ladybird-essais { };
         udev-hid-bpf = pkgs.callPackage ./nix/pkgs/udev-hid-bpf.nix { };
         hid-bpf-ack05 = pkgs.callPackage ./nix/pkgs/hid-bpf-ack05.nix {
           inherit (pkgs.linuxPackages_latest) kernel;

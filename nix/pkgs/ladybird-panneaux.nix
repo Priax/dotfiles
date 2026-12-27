@@ -58,6 +58,10 @@ let
     inherit (officiel) version;
 
     inherit src;
+    outputs = [
+      "out"
+      "clangd"
+    ];
 
     cargoDeps = rustPlatform.importCargoLock { lockFile = ./ladybird-cargo.lock; };
 
@@ -96,6 +100,11 @@ let
     cmakeFlags = prev.cmakeFlags ++ [ (lib.cmakeFeature "LLVM_LIBC_INCLUDE_DIR" "${mathsLlvm}") ];
     ninjaFlags = [ "ladybird" ];
 
+    postBuild = ''
+      ninja -t targets all | sed -nE 's/^([^/].*\.h): CUSTOM_COMMAND$/\1/p' | sort -u |
+        xargs ninja -j$NIX_BUILD_CORES
+    '';
+
     installPhase = ''
       runHook preInstall
       mkdir -p $out/{bin,lib}
@@ -105,6 +114,10 @@ let
         chemins=$(patchelf --print-rpath $f | tr : '\n' | grep '^/nix/store' | paste -sd:)
         patchelf --set-rpath $out/lib:$chemins $f
       done
+      mkdir -p $clangd/generes
+      cp compile_commands.json $clangd/
+      echo "$NIX_CFLAGS_COMPILE" > $clangd/nix-cflags
+      find . -name '*.h' -print0 | xargs -0 cp --parents -t $clangd/generes
       runHook postInstall
     '';
     dontWrapQtApps = true;
