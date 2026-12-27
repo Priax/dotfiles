@@ -101,7 +101,6 @@ upgrade_deno() {
     "$deno" upgrade || fail "  échec de deno upgrade"
 }
 
-# GOTOOLCHAIN=auto ajoute chaque version demandée sans jamais retirer l'ancienne
 clean_go_toolchains() {
     have go || return 0
 
@@ -114,7 +113,6 @@ clean_go_toolchains() {
     for d in "${dirs[@]:0:${#dirs[@]}-1}"; do
         v="${d##*/toolchain@}"
         info "  Go: suppression de l'ancienne toolchain ${v#v0.0.1-}"
-        # le cache des modules est en lecture seule
         chmod -R u+w "$d"
         rm -rf "$d" "$(go env GOMODCACHE)/cache/download/golang.org/toolchain/@v/$v".*
     done
@@ -166,6 +164,39 @@ show_nix_changes() {
     nvd diff "$old" "$new" || fail "  échec de nvd"
 }
 
+nix_to_compile() {
+    local nix=$1 drv=$2
+    local drvs
+    mapfile -t drvs < <("$nix" build --dry-run --no-link "$drv^*" 2>&1 | grep -oE '/nix/store/[^ ]+\.drv$')
+    ((${#drvs[@]})) || return 0
+
+    "$nix" derivation show "${drvs[@]}" | python3 -I -c '
+import json, sys
+
+shown = json.load(sys.stdin)
+for drv in shown.get("derivations", shown).values():
+    attrs = {**drv.get("env", {}), **(drv.get("structuredAttrs") or {})}
+    has_source = attrs.get("src") or attrs.get("srcs")
+    if has_source and not attrs.get("preferLocalBuild") and not attrs.get("outputHash"):
+        print(drv["name"])
+'
+}
+
+build_system() {
+    local nix=$1
+    local drv names
+    drv="$("$nix" path-info --derivation "$REPO_DIR#nixosConfigurations.$(hostname -s).config.system.build.toplevel")" || return 1
+
+    names="$(nix_to_compile "$nix" "$drv")" || warn "  impossible de savoir ce qui sera compilé"
+    if [[ -n $names ]]; then
+        warn "  Absents du cache, à compiler ici (cela peut être long):"
+        printf '    %s\n' "${names//$'\n'/$'\n    '}" >&2
+        ask "  Compiler quand même ?" || return 2
+    fi
+
+    "$nix" build --no-link "$drv^*"
+}
+
 upgrade_nix() {
     local nix
     nix="$(nix_bin)" || return 0
@@ -181,10 +212,15 @@ upgrade_nix() {
         return 0
     }
 
-    if [[ $OS == linux ]] &&
-        ! "$nix" build --no-link "$REPO_DIR#nixosConfigurations.$(hostname -s).config.system.build.toplevel"; then
-        printf '%s\n' "$old" >"$REPO_DIR/flake.lock"
-        fail "  le système ne se construit pas avec les nouvelles versions, les anciennes sont gardées"
+    if [[ $OS == linux ]]; then
+        local status=0
+        build_system "$nix" || status=$?
+        ((status == 0)) || printf '%s\n' "$old" >"$REPO_DIR/flake.lock"
+        case $status in
+        0) ;;
+        2) info "  mise à jour reportée, les anciennes versions sont gardées" ;;
+        *) fail "  le système ne se construit pas avec les nouvelles versions, les anciennes sont gardées" ;;
+        esac
     fi
 
     upgrade_ladybird "$nix"
