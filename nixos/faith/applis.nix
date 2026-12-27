@@ -62,11 +62,18 @@
       enable = true;
       libraries = with pkgs; [
         alsa-lib
+        dbus
+        expat
         fontconfig
         freetype
         icu
+        libbsd
+        libdrm
         libGL
+        libice
+        libpng
         libpulseaudio
+        libsm
         libx11
         libxcb
         libxcursor
@@ -75,9 +82,12 @@
         libxi
         libxinerama
         libxkbcommon
+        libxkbfile
         libxrandr
         libxrender
         libxtst
+        nspr
+        nss
         pipewire
         vulkan-loader
         wayland
