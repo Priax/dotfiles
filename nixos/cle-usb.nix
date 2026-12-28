@@ -53,7 +53,6 @@
     cryptsetup
     git
     gptfdisk
-    kitty
     pciutils
     restic
     usbutils

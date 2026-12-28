@@ -54,6 +54,7 @@
       "ngrok"
       "discord"
       "discord-unwrapped"
+      "osu-lazer-bin"
       "steam"
       "steam-unwrapped"
     ];

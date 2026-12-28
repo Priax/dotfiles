@@ -19,7 +19,6 @@ in
 {
   home.packages = with pkgs; [
     adwaita-icon-theme
-    blueman
     brightnessctl
     cliphist
     file-roller
@@ -31,6 +30,7 @@ in
     hyprpicker
     hyprpolkitagent
     hyprsunset
+    kitty
     (lib.lowPrio ffmpeg-headless)
     libnotify
     mako
@@ -66,8 +66,8 @@ in
       size = 10;
     };
     theme = {
-      name = "Catppuccin-GTK-Dark";
-      package = pkgs.magnetic-catppuccin-gtk;
+      name = "Orchis-Dark";
+      package = pkgs.orchis-theme.override { tweaks = [ "black" ]; };
     };
     gtk4.theme = config.gtk.theme;
     iconTheme = {

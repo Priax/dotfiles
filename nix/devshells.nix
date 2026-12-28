@@ -11,6 +11,23 @@
     ];
   };
 
+  puyorust = pkgs.mkShell rec {
+    nativeBuildInputs = [ pkgs.pkg-config ];
+    buildInputs = with pkgs; [
+      alsa-lib
+      libGL
+      libx11
+      libxcursor
+      libxi
+      libxkbcommon
+      libxrandr
+      udev
+      vulkan-loader
+      wayland
+    ];
+    LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath buildInputs;
+  };
+
   web = pkgs.mkShellNoCC {
     packages = with pkgs; [
       mariadb

@@ -52,6 +52,7 @@ in
     uinput.enable = true;
   };
   services = {
+    blueman.enable = true;
     gnome.gnome-keyring.enable = true;
     gvfs.enable = true;
     power-profiles-daemon.enable = true;

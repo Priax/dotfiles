@@ -101,6 +101,13 @@ upgrade_deno() {
     "$deno" upgrade || fail "  échec de deno upgrade"
 }
 
+upgrade_completions() {
+    have fish || return 0
+
+    info "Complétions fish (pages de manuel)..."
+    fish -c fish_update_completions >/dev/null || fail "  échec de fish_update_completions"
+}
+
 clean_go_toolchains() {
     have go || return 0
 
@@ -239,6 +246,7 @@ cmd_upgrade() {
     upgrade_node
     upgrade_npm
     upgrade_deno
+    upgrade_completions
 
     info "nvim (plugins, parsers, paquets Mason)..."
     nvim_maint upgrade

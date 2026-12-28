@@ -46,8 +46,8 @@ home-manager switch                                          # Mac
   switch.
 - Un fichier géré par Nix ne doit pas être dans le manifest.
 
-Les outils d'un seul type de projet sont dans un devShell: `haskell`, `web` ou `zephyr`. Pour Haskell,
-lancer nvim depuis le shell, sinon il ne trouve pas HLS.
+Les outils d'un seul type de projet sont dans un devShell: `haskell`, `puyorust`, `web` ou `zephyr`.
+Pour Haskell, lancer nvim depuis le shell, sinon il ne trouve pas HLS.
 
 ```sh
 nix develop ~/delivery/dotfiles#haskell -c fish

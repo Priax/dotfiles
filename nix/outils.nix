@@ -3,6 +3,8 @@
 {
   home.sessionPath = [ "$HOME/.local/share/fnm/aliases/default/bin" ];
 
+  programs.man.generateCaches = true;
+
   home.packages = with pkgs; [
     gcc
     gnumake
@@ -23,7 +25,6 @@
     tree-sitter
     imagemagick
     ffmpeg
-    wl-clipboard
 
     alsa-utils
     autoconf-archive
@@ -69,6 +70,7 @@
     opensc
     paps
     patchelf
+    perf
     picocom
     pinfo
     qemu
@@ -100,8 +102,6 @@
     cargo-make
     cargo-public-api
     cargo-tauri
-    cargo-watch
-    microserver
     trunk
     twiggy
     wasm-pack
@@ -131,7 +131,6 @@
       ]
     ))
 
-    comfortaa
     oldstandard
   ];
 }

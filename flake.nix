@@ -64,7 +64,6 @@
       };
 
       nixosConfigurations.faith = nixpkgs.lib.nixosSystem {
-        specialArgs = { inherit (self.packages.${system}) ladybird-panneaux; };
         modules = [
           ./nixos/faith/configuration.nix
           home-manager.nixosModules.home-manager
@@ -73,11 +72,15 @@
               useGlobalPkgs = true;
               useUserPackages = true;
               backupFileExtension = "bak";
-              extraSpecialArgs.dotfiles = "/home/priax/delivery/dotfiles";
+              extraSpecialArgs = {
+                dotfiles = "/home/priax/delivery/dotfiles";
+                inherit (self.packages.${system}) ladybird-panneaux;
+              };
               users.priax.imports = [
                 ./home.nix
                 ./nix/hyprland.nix
                 ./nix/outils.nix
+                ./nix/applis.nix
               ]
               ++ myModules;
             };

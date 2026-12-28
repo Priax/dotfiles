@@ -1,42 +1,6 @@
-{
-  pkgs,
-  ladybird-panneaux,
-  ...
-}:
+{ pkgs, ... }:
 
 {
-  environment.systemPackages =
-    with pkgs;
-    [
-      discord
-      eog
-      filezilla
-      fontforge-gtk
-      gimp
-      godot
-      kitty
-      krita
-      ladybird-panneaux
-      libreoffice-qt
-      localsend
-      mediawriter
-      (mpv.override { scripts = [ mpvScripts.mpris ]; })
-      olympus
-      pdfpc
-      qFlipper
-      retroarch
-      perf
-      qbittorrent
-      vesktop
-      vlc
-    ]
-    ++ (with kdePackages; [
-      kdenlive
-    ]);
-
-  home-manager.users.priax.xdg.configFile."Ladybird/NativeMessagingHosts/org.kde.plasma.browser_integration.json".source =
-    "${pkgs.kdePackages.plasma-browser-integration}/lib/mozilla/native-messaging-hosts/org.kde.plasma.browser_integration.json";
-
   xdg.terminal-exec = {
     enable = true;
     settings.default = [ "kitty.desktop" ];

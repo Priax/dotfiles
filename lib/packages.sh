@@ -180,7 +180,8 @@ export_packages() {
         dump "$d/brew.txt" pkg_brew
         dump "$d/brew-cask.txt" pkg_brew_cask
     fi
-    if have cargo; then
+    # Sur Linux, les outils cargo viennent de Nix
+    if [[ $OS == macos ]] && have cargo; then
         dump "$d/cargo.txt" pkg_cargo
     fi
     if have rustup; then
