@@ -57,6 +57,14 @@
         wayland
       ];
     };
+    direnv = {
+      enable = true;
+      direnvrcExtra = ''
+        direnv_layout_dir() {
+          echo "''${XDG_CACHE_HOME:-$HOME/.cache}/direnv/layouts/$(printf %s "$PWD" | sha1sum | cut -c1-12)-''${PWD##*/}"
+        }
+      '';
+    };
     firefox.enable = true;
     fish.enable = true;
     gnupg.agent.enable = true;

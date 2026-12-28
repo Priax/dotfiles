@@ -21,7 +21,6 @@ with open(path, "w") as file:
 EOF
 }
 
-# Octet pour octet le diff de GitHub: même hash, donc Nix ne recompile pas après l'envoi
 ladybird_diff() {
     local attributes status=0
     attributes="$(mktemp)"

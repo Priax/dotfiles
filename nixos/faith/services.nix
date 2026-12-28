@@ -17,6 +17,7 @@
   services = {
     postgresql.enable = true;
     ollama.enable = true;
+    gnome.at-spi2-core.enable = true;
   };
   systemd.services.ollama.wantedBy = lib.mkForce [ ];
   programs = {

@@ -46,7 +46,8 @@ home-manager switch                                          # Mac
   switch.
 - Un fichier géré par Nix ne doit pas être dans le manifest.
 
-Les outils d'un seul type de projet sont dans un devShell: `haskell`, `puyorust`, `web` ou `zephyr`.
+Les outils d'un seul type de projet sont dans un devShell: `aero`, `fast-filament`,
+`haskell`, `puyorust`, `web` ou `zephyr`. direnv le charge tout seul si le projet a un `.envrc`.
 Pour Haskell, lancer nvim depuis le shell, sinon il ne trouve pas HLS.
 
 ```sh

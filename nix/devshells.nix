@@ -1,6 +1,46 @@
 { pkgs, zephyr }:
 
+let
+  graphique = with pkgs; [
+    alsa-lib
+    libGL
+    libx11
+    libxcursor
+    libxi
+    libxkbcommon
+    libxrandr
+    udev
+    vulkan-loader
+    wayland
+  ];
+  graphiqueAero =
+    graphique
+    ++ (with pkgs; [
+      at-spi2-core
+      fontconfig
+      libxtst
+    ]);
+in
 {
+  aero = pkgs.mkShell {
+    nativeBuildInputs = with pkgs; [
+      gobject-introspection
+      pkg-config
+      (python3.withPackages (ps: [ ps.pygobject3 ]))
+      wasm-bindgen-cli_0_2_130
+    ];
+    buildInputs = graphiqueAero;
+    LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath graphiqueAero;
+  };
+
+  fast-filament = pkgs.mkShellNoCC {
+    packages = [ pkgs.poppler-utils ];
+    PLAYWRIGHT_BROWSERS_PATH = pkgs.playwright-driver.browsers.override {
+      withFirefox = false;
+      withWebkit = false;
+    };
+  };
+
   haskell = pkgs.mkShell {
     packages = with pkgs; [
       ghc
@@ -11,21 +51,10 @@
     ];
   };
 
-  puyorust = pkgs.mkShell rec {
+  puyorust = pkgs.mkShell {
     nativeBuildInputs = [ pkgs.pkg-config ];
-    buildInputs = with pkgs; [
-      alsa-lib
-      libGL
-      libx11
-      libxcursor
-      libxi
-      libxkbcommon
-      libxrandr
-      udev
-      vulkan-loader
-      wayland
-    ];
-    LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath buildInputs;
+    buildInputs = graphique;
+    LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath graphique;
   };
 
   web = pkgs.mkShellNoCC {
