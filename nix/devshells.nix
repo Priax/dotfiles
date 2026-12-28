@@ -81,6 +81,8 @@ in
         cpio
         flex
         ncurses
+        ocaml-ng.ocamlPackages_4_14.findlib
+        ocaml-ng.ocamlPackages_4_14.ocaml
         openssl
         pkg-config
         (sparse.override { llvm = null; })
@@ -91,6 +93,8 @@ in
       ]);
     hardeningDisable = [ "all" ];
     KDIR = "${noyau.dev}/lib/modules/${noyau.modDirVersion}/build";
+    KSRC = "${noyau.dev}/lib/modules/${noyau.modDirVersion}/source";
+    KIMAGE = "${noyau}/bzImage";
   };
 
   puyorust = pkgs.mkShell {
