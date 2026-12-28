@@ -1,6 +1,7 @@
 { pkgs, zephyr }:
 
 let
+  noyau = pkgs.linuxPackages_latest.kernel;
   graphique = with pkgs; [
     alsa-lib
     libGL
@@ -33,6 +34,27 @@ in
     LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath graphiqueAero;
   };
 
+  c = pkgs.mkShell {
+    nativeBuildInputs = with pkgs; [
+      cmake
+      pkg-config
+    ];
+    buildInputs = with pkgs; [
+      criterion
+      ffmpeg
+      glfw
+      glm
+      libconfig
+      libpng
+      libuuid
+      ncurses
+      openssl
+      SDL2
+      sfml_2
+      zlib
+    ];
+  };
+
   fast-filament = pkgs.mkShellNoCC {
     packages = [ pkgs.poppler-utils ];
     PLAYWRIGHT_BROWSERS_PATH = pkgs.playwright-driver.browsers.override {
@@ -49,6 +71,26 @@ in
       stack
       haskell-language-server
     ];
+  };
+
+  noyau = pkgs.mkShell {
+    nativeBuildInputs =
+      noyau.moduleBuildDependencies
+      ++ (with pkgs; [
+        bison
+        cpio
+        flex
+        ncurses
+        openssl
+        pkg-config
+        (sparse.override { llvm = null; })
+        (runCommand "busybox-seul" { } ''
+          mkdir -p $out/bin
+          ln -s ${pkgsStatic.busybox}/bin/busybox $out/bin/
+        '')
+      ]);
+    hardeningDisable = [ "all" ];
+    KDIR = "${noyau.dev}/lib/modules/${noyau.modDirVersion}/build";
   };
 
   puyorust = pkgs.mkShell {

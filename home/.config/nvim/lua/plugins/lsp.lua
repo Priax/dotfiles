@@ -80,7 +80,7 @@ return {
                     before_init = with_tsdk(astro_default),
                 },
             })
-            table.insert(opts.servers.clangd.cmd, "--query-driver=/nix/store/*/bin/*")
+            table.insert(opts.servers.clangd.cmd, "--query-driver=/nix/store/*/bin/*,/etc/profiles/per-user/*/bin/*")
         end,
     },
     {
