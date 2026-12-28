@@ -73,7 +73,7 @@ end
 local function position(buf, row, col)
     local line = vim.api.nvim_buf_get_lines(buf, row, row + 1, false)[1] or ""
     return {
-        textDocument = { uri = vim.uri_from_bufnr(buf) },
+        textDocument = { uri = vim.uri.from_buf(buf) },
         position = { line = row, character = vim.str_utfindex(line, "utf-16", col, false) },
     }
 end

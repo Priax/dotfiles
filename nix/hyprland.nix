@@ -93,6 +93,7 @@ in
         "mako"
         "matugen"
         "quickshell"
+        "swayimg"
         "udiskie"
         "waybar"
       ]
@@ -108,6 +109,15 @@ in
         x-scheme-handler/https=org.ladybird.Ladybird.desktop
         text/html=org.ladybird.Ladybird.desktop
         application/xhtml+xml=org.ladybird.Ladybird.desktop
+        image/avif=swayimg.desktop
+        image/bmp=swayimg.desktop
+        image/gif=swayimg.desktop
+        image/jpeg=swayimg.desktop
+        image/jxl=swayimg.desktop
+        image/png=swayimg.desktop
+        image/svg+xml=swayimg.desktop
+        image/tiff=swayimg.desktop
+        image/webp=swayimg.desktop
       '';
     };
 }

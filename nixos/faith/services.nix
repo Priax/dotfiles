@@ -15,7 +15,10 @@
     virtualbox.host.enable = true;
   };
   services = {
-    postgresql.enable = true;
+    postgresql = {
+      enable = true;
+      package = pkgs.postgresql_19;
+    };
     ollama.enable = true;
     gnome.at-spi2-core.enable = true;
   };

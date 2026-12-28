@@ -50,7 +50,7 @@ in
       ncurses
       openssl
       SDL2
-      sfml_2
+      sfml
       zlib
     ];
   };

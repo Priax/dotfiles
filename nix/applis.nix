@@ -3,7 +3,6 @@
 {
   home.packages = with pkgs; [
     discord
-    eog
     filezilla
     fontforge-gtk
     gimp
@@ -20,6 +19,7 @@
     pdfpc
     qbittorrent
     retroarch
+    swayimg
     vesktop
     vlc
   ];

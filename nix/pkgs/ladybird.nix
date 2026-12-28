@@ -8,6 +8,7 @@
   ffmpeg,
   glib,
   libdrm,
+  libgbm,
   libglvnd,
   libpulseaudio,
   libva,
@@ -66,8 +67,17 @@ stdenv.mkDerivation {
 
   runtimeDependencies = map lib.getLib [
     ffmpeg
+    libgbm
+    libglvnd
     libva
   ];
+
+  # La sandbox n'autorise que les chemins FHS: ce manifeste lui ajoute les pilotes du store
+  preFixup = ''
+    mkdir -p $out/share/sandbox
+    echo '{"layer":{"library_path":"/nix/store"}}' > $out/share/sandbox/store.json
+    qtWrapperArgs+=(--set VK_ADD_LAYER_PATH $out/share/sandbox)
+  '';
 
   # Facultatives, pour les manettes
   autoPatchelfIgnoreMissingDeps = [

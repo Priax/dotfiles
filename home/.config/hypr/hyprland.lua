@@ -281,7 +281,7 @@ local function toggle_floating()
 	hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
 
 	local window, monitor = hl.get_active_window(), hl.get_active_monitor()
-	if not window or not window.floating then
+	if not monitor or not window or not window.floating then
 		return
 	end
 
