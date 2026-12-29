@@ -355,12 +355,10 @@ for workspace = 1, 10 do
 	)
 end
 
-for _, keys in ipairs({ "SUPER + CTRL + left", "SUPER + mouse_up" }) do
-	bind(keys, "Bureaux précédent ou suivant", hl.dsp.focus({ workspace = "r-1" }))
-end
-for _, keys in ipairs({ "SUPER + CTRL + right", "SUPER + mouse_down" }) do
-	bind(keys, "Bureaux précédent ou suivant", hl.dsp.focus({ workspace = "r+1" }))
-end
+bind("SUPER + CTRL + left", "Bureaux précédent ou suivant", hl.dsp.focus({ workspace = "r-1" }))
+bind("SUPER + CTRL + right", "Bureaux précédent ou suivant", hl.dsp.focus({ workspace = "r+1" }))
+bind("SUPER + mouse_up", "Bureaux ouverts, précédent ou suivant", hl.dsp.focus({ workspace = "e-1" }))
+bind("SUPER + mouse_down", "Bureaux ouverts, précédent ou suivant", hl.dsp.focus({ workspace = "e+1" }))
 
 local held = { locked = true, repeating = true }
 local pressed = { locked = true }
