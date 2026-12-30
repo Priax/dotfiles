@@ -1,9 +1,24 @@
-{ pkgs, ... }:
+{
+  config,
+  dotfiles,
+  pkgs,
+  ...
+}:
 
 {
   home.sessionPath = [ "$HOME/.local/share/fnm/aliases/default/bin" ];
 
-  programs.man.generateCaches = true;
+  programs = {
+    man.generateCaches = true;
+
+    newsboat = {
+      enable = true;
+      autoReload = true;
+    };
+  };
+
+  xdg.configFile."newsboat/urls".source =
+    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/newsboat/urls";
 
   home.packages = with pkgs; [
     gcc

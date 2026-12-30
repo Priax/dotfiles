@@ -20,6 +20,7 @@
     qbittorrent
     retroarch
     swayimg
+    tor-browser
     vesktop
     vlc
   ];
