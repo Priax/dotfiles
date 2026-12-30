@@ -19,6 +19,7 @@
     pdfpc
     qbittorrent
     retroarch
+    scrcpy
     swayimg
     tor-browser
     vesktop
