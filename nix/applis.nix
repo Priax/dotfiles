@@ -7,6 +7,8 @@
     fontforge-gtk
     gimp
     godot
+    hunspellDicts.en_GB-ise
+    hunspellDicts.en_US
     kdePackages.kdenlive
     krita
     ladybird-panneaux
@@ -19,6 +21,12 @@
     pdfpc
     qbittorrent
     retroarch
+    (runCommand "hunspell-fr_FR" { } ''
+      mkdir -p $out/share/hunspell
+      for ext in aff dic; do
+        ln -s ${hunspellDicts.fr-any}/share/hunspell/fr-toutesvariantes.$ext $out/share/hunspell/fr_FR.$ext
+      done
+    '')
     scrcpy
     swayimg
     tor-browser

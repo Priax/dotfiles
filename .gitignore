@@ -25,3 +25,4 @@ result
 *.qcow2
 
 home/.config/fish/fish_variables
+home/.config/Thunar/accels.scm

@@ -88,6 +88,7 @@ in
   xdg.configFile =
     lib.genAttrs
       [
+        "Thunar"
         "fuzzel"
         "hypr"
         "mako"
@@ -104,7 +105,10 @@ in
       "hyprland-mimeapps.list".text = ''
         [Default Applications]
         application/pdf=org.pwmt.zathura.desktop
+        inode/directory=thunar.desktop
         text/markdown=kitty-open.desktop
+        application/xml=org.neovim.nvim.desktop
+        text/xml=org.neovim.nvim.desktop
         x-scheme-handler/http=org.ladybird.Ladybird.desktop
         x-scheme-handler/https=org.ladybird.Ladybird.desktop
         text/html=org.ladybird.Ladybird.desktop

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<actions>
+<action>
+	<icon>utilities-terminal</icon>
+	<name>Open Terminal Here</name>
+	<submenu></submenu>
+	<unique-id>1798245568504152-1</unique-id>
+	<command>kitty --directory %f</command>
+	<description>Example for a custom action</description>
+	<range></range>
+	<patterns>*</patterns>
+	<startup-notify/>
+	<directories/>
+</action>
+<action>
+	<icon>preferences-desktop-wallpaper</icon>
+	<name>Mettre en fond d'écran</name>
+	<submenu></submenu>
+	<unique-id>1798649400000000-2</unique-id>
+	<command>~/.config/hypr/scripts/set-wallpaper.sh %f</command>
+	<description>Change le fond d'écran et les couleurs du bureau</description>
+	<range>1</range>
+	<patterns>*</patterns>
+	<image-files/>
+	<video-files/>
+</action>
+</actions>
