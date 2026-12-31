@@ -32,4 +32,9 @@ return {
         "esmuellert/codediff.nvim",
         cmd = "CodeDiff",
     },
+
+    {
+        "folke/todo-comments.nvim",
+        cmd = { "TodoQuickFix", "TodoLocList" },
+    },
 }

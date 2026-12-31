@@ -402,6 +402,14 @@ hl.window_rule({
 })
 
 hl.window_rule({
+	name = "ladybird-cartes",
+	match = { class = "^org\\.ladybird\\.Ladybird$", modal = true },
+	decorate = false,
+	no_blur = true,
+	no_shadow = true,
+})
+
+hl.window_rule({
 	name = "fl-studio",
 	match = { class = "^fl64\\.exe$", title = "^(.* - )?FL Studio( [0-9]+)?$" },
 	tile = true,

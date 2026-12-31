@@ -14,6 +14,7 @@
   libva,
   libxcb,
   libxcb-wm,
+  libxscrnsaver,
   pipewire,
   qt6,
   vulkan-loader,
@@ -44,6 +45,7 @@ stdenv.mkDerivation {
     libpulseaudio
     libxcb
     libxcb-wm
+    libxscrnsaver
     pipewire
     qt6.qtbase
     qt6.qtpositioning

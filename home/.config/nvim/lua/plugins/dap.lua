@@ -3,6 +3,23 @@
 return {
     {
         "mfussenegger/nvim-dap",
+        cmd = {
+            "DapClearBreakpoints",
+            "DapContinue",
+            "DapDisconnect",
+            "DapEval",
+            "DapNew",
+            "DapPause",
+            "DapRestartFrame",
+            "DapSetLogLevel",
+            "DapShowLog",
+            "DapStepInto",
+            "DapStepOut",
+            "DapStepOver",
+            "DapTerminate",
+            "DapToggleBreakpoint",
+            "DapToggleRepl",
+        },
         -- remplace les configurations de l'extra lang.clangd, qui demandent le chemin de
         -- l'exécutable au clavier
         opts = function()

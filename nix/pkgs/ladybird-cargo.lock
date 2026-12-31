@@ -95,6 +95,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ak_ffi"
+version = "0.1.0"
+dependencies = [
+ "ak",
+ "allocator_ffi",
+ "foldhash 0.2.0",
+ "hashbrown 0.17.1",
+]
+
+[[package]]
 name = "alloc-no-stdlib"
 version = "3.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -132,6 +142,13 @@ version = "0.1.0"
 dependencies = [
  "quote",
  "syn 2.0.117",
+]
+
+[[package]]
+name = "allocator_ffi"
+version = "0.1.0"
+dependencies = [
+ "liballocator",
 ]
 
 [[package]]
@@ -449,6 +466,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "bytemuck"
+version = "1.25.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "95832e849adfb21180ccb6826a99da14e5d266ae5c2e668e1602cf234f153797"
+
+[[package]]
 name = "byteorder"
 version = "1.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -478,6 +501,7 @@ dependencies = [
  "cbindgen",
  "ladybird_allocator",
  "ladybird_build_support",
+ "ladybird_test_links",
  "libcore_rust",
  "libipc_rust",
  "libmedia_rust",
@@ -499,7 +523,6 @@ version = "0.29.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "befbfd072a8e81c02f8c507aefce431fe5e7d051f83d48a23ffc9b9fe5a11799"
 dependencies = [
- "clap",
  "heck",
  "indexmap",
  "log",
@@ -621,33 +644,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "clap"
-version = "4.6.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b193af5b67834b676abd72466a96c1024e6a6ad978a1f484bd90b85c94041351"
-dependencies = [
- "clap_builder",
-]
-
-[[package]]
-name = "clap_builder"
-version = "4.6.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "714a53001bf66416adb0e2ef5ac857140e7dc3a0c48fb28b2f10762fc4b5069f"
-dependencies = [
- "anstream",
- "anstyle",
- "clap_lex",
- "strsim",
-]
-
-[[package]]
-name = "clap_lex"
-version = "1.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c8d4a3bb8b1e0c1050499d1815f5ab16d04f0959b233085fb31653fbfc9d98f9"
-
-[[package]]
 name = "cmov"
 version = "0.5.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -678,9 +674,12 @@ dependencies = [
  "getrandom 0.4.2",
  "ladybird_allocator",
  "ladybird_build_support",
+ "ladybird_objc",
+ "ladybird_test_links",
  "libcompositing_rust",
  "libcore_rust",
  "libgfx_rust",
+ "libimagedecoderclient_rust",
  "libipc_rust",
  "libmedia_rust",
  "rustc-demangle",
@@ -1355,6 +1354,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "fuzz_woff"
+version = "0.1.0"
+dependencies = [
+ "ak",
+ "ladybird_allocator",
+ "libgfx_rust",
+ "rustc-demangle",
+]
+
+[[package]]
 name = "generic-array"
 version = "0.14.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1500,6 +1509,7 @@ dependencies = [
  "ak",
  "ladybird_allocator",
  "ladybird_build_support",
+ "ladybird_test_links",
  "libc",
  "libcore_rust",
  "libgfx_rust",
@@ -1681,6 +1691,20 @@ checksum = "cb68373c0d6620ef8105e855e7745e18b0d00d3bdb07fb532e434244cdb9a714"
 dependencies = [
  "icu_normalizer",
  "icu_properties",
+]
+
+[[package]]
+name = "imagedecoder_service"
+version = "0.1.0"
+dependencies = [
+ "ak",
+ "ladybird_allocator",
+ "ladybird_build_support",
+ "libcore_rust",
+ "libimagedecoderclient_rust",
+ "libimagedecoders_rust",
+ "libipc_rust",
+ "rustc-demangle",
 ]
 
 [[package]]
@@ -1927,6 +1951,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "ladybird_objc"
+version = "0.1.0"
+
+[[package]]
+name = "ladybird_test_links"
+version = "0.1.0"
+dependencies = [
+ "ladybird_build_support",
+]
+
+[[package]]
 name = "ladybird_webrtc"
 version = "0.1.0"
 dependencies = [
@@ -1937,8 +1972,8 @@ dependencies = [
  "bytes",
  "cpal",
  "env_logger",
- "ladybird_build_support",
  "libipc_rust",
+ "libwebrtcclient_rust",
  "log",
  "serde",
  "serde_json",
@@ -1965,6 +2000,7 @@ dependencies = [
  "allocator-api2",
  "allocator_derive",
  "arrayvec",
+ "libc",
 ]
 
 [[package]]
@@ -1992,11 +2028,15 @@ dependencies = [
  "foldhash 0.2.0",
  "ladybird_allocator",
  "ladybird_build_support",
+ "ladybird_test_links",
  "libcore_rust",
  "libgfx_rust",
+ "libimagedecoderclient_rust",
  "libipc_rust",
  "rustc-demangle",
  "serde_json",
+ "smallvec",
+ "zerocopy",
 ]
 
 [[package]]
@@ -2012,7 +2052,9 @@ name = "libcore_rust"
 version = "0.1.0"
 dependencies = [
  "ak",
+ "ladybird_allocator",
  "libc",
+ "rustc-demangle",
  "windows-sys 0.61.2",
 ]
 
@@ -2021,8 +2063,6 @@ name = "libcrypto_rust"
 version = "0.1.0"
 dependencies = [
  "ak",
- "ladybird_build_support",
- "subtle",
 ]
 
 [[package]]
@@ -2032,6 +2072,7 @@ dependencies = [
  "ak",
  "ladybird_allocator",
  "ladybird_build_support",
+ "ladybird_test_links",
  "libcrypto_rust",
  "rustc-demangle",
 ]
@@ -2042,13 +2083,14 @@ version = "0.1.0"
 dependencies = [
  "adblock",
  "ak",
- "base64 0.22.1",
  "cbindgen",
  "ladybird_allocator",
  "ladybird_build_support",
+ "ladybird_test_links",
  "libcrypto_rust",
  "libhttp_rust",
  "liburl_rust",
+ "libwebcommon_rust",
  "rustc-demangle",
  "serde_json",
 ]
@@ -2096,6 +2138,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "libgfx_font_tests"
+version = "0.1.0"
+dependencies = [
+ "ak",
+ "ladybird_build_support",
+ "ladybird_test_links",
+ "libc",
+ "libcore_rust",
+ "libgfx_rust",
+ "libipc_rust",
+]
+
+[[package]]
 name = "libgfx_rust"
 version = "0.1.0"
 dependencies = [
@@ -2104,12 +2159,17 @@ dependencies = [
  "hashbrown 0.17.1",
  "ladybird_allocator",
  "ladybird_build_support",
+ "ladybird_test_links",
  "liballocator",
  "libcompress_rust",
+ "libcore_rust",
  "libipc_rust",
  "png",
  "rustc-demangle",
+ "windows 0.62.2",
+ "windows-core 0.62.2",
  "yuv",
+ "zerocopy",
 ]
 
 [[package]]
@@ -2120,10 +2180,21 @@ dependencies = [
  "cbindgen",
  "ladybird_allocator",
  "ladybird_build_support",
+ "ladybird_test_links",
  "libc",
  "libcrypto_rust",
  "liburl_rust",
  "rustc-demangle",
+]
+
+[[package]]
+name = "libimagedecoderclient_rust"
+version = "0.1.0"
+dependencies = [
+ "ak",
+ "ladybird_build_support",
+ "libcore_rust",
+ "libipc_rust",
 ]
 
 [[package]]
@@ -2134,8 +2205,13 @@ dependencies = [
  "jxl",
  "ladybird_allocator",
  "ladybird_build_support",
+ "libcore_rust",
+ "libimagedecoderclient_rust",
+ "libipc_rust",
+ "libxml_rust",
  "png",
  "rustc-demangle",
+ "zune-jpeg",
 ]
 
 [[package]]
@@ -2209,6 +2285,7 @@ name = "libjs_rust"
 version = "0.1.0"
 dependencies = [
  "ak",
+ "bytemuck",
  "cc",
  "fARM64",
  "flapc",
@@ -2231,12 +2308,13 @@ dependencies = [
  "libregex_compiler",
  "libregex_rust",
  "libunicode_rust",
- "memchr",
  "num-bigint 0.5.1",
  "num-integer",
  "num-traits",
  "rustc-demangle",
  "smallvec",
+ "wide",
+ "zmij",
 ]
 
 [[package]]
@@ -2312,6 +2390,7 @@ dependencies = [
  "libipc_rust",
  "libmedia_rust",
  "windows 0.62.2",
+ "windows-core 0.62.2",
 ]
 
 [[package]]
@@ -2333,6 +2412,18 @@ dependencies = [
  "libunicode_rust",
  "memchr",
  "rustc-demangle",
+]
+
+[[package]]
+name = "libscreencapture_rust"
+version = "0.1.0"
+dependencies = [
+ "ak",
+ "cbindgen",
+ "ladybird_build_support",
+ "libcore_rust",
+ "libipc_rust",
+ "libmedia_rust",
 ]
 
 [[package]]
@@ -2374,14 +2465,21 @@ name = "liburl_rust"
 version = "0.1.0"
 dependencies = [
  "ak",
+ "arrayvec",
  "encoding_rs",
  "getrandom 0.4.2",
+ "icu_normalizer",
+ "idna",
+ "idna_adapter",
  "ladybird_allocator",
  "ladybird_build_support",
  "libregex_compiler",
  "libregex_rust",
  "libunicode_rust",
+ "memchr",
  "rustc-demangle",
+ "simdutf8",
+ "wide",
 ]
 
 [[package]]
@@ -2427,6 +2525,7 @@ dependencies = [
  "encoding_rs",
  "indexmap",
  "ladybird_allocator",
+ "ladybird_test_links",
  "liballocator",
  "libaudio_rust",
  "libcompositing_rust",
@@ -2437,19 +2536,52 @@ dependencies = [
  "libgc_api",
  "libgfx_rust",
  "libhttp_rust",
+ "libimagedecoderclient_rust",
  "libipc_rust",
  "libjs_rust",
  "libmedia_rust",
  "libmediaclient_rust",
+ "libscreencapture_rust",
  "libtextcodec_rust",
  "libunicode_rust",
  "liburl_rust",
  "libwasm_engine",
+ "libweb_css_syntax",
  "libweb_html_tokenizer",
  "libweb_rust",
+ "libweb_webaudio",
  "libwebcommon_rust",
+ "libwebrtcclient_rust",
  "rustc-demangle",
  "serde_json",
+ "smallvec",
+]
+
+[[package]]
+name = "libweb_css_parser"
+version = "0.1.0"
+dependencies = [
+ "ak",
+ "foldhash 0.2.0",
+ "hashbrown 0.17.1",
+ "ladybird_test_links",
+ "libcompositing_rust",
+ "libcompress_rust",
+ "libgfx_rust",
+ "liburl_rust",
+ "libweb_css_syntax",
+ "libweb_test_allocations",
+ "libwebcommon_rust",
+ "serde_json",
+ "smallvec",
+]
+
+[[package]]
+name = "libweb_css_syntax"
+version = "0.1.0"
+dependencies = [
+ "ak",
+ "libwebcommon_rust",
  "smallvec",
 ]
 
@@ -2473,14 +2605,15 @@ dependencies = [
  "getrandom 0.4.2",
  "hashbrown 0.17.1",
  "indexmap",
- "ladybird_allocator",
  "ladybird_build_support",
+ "ladybird_test_links",
  "libaudio_rust",
  "libcompositing_rust",
- "libcompress_rust",
  "libcore_rust",
  "libgc_api",
  "libgfx_rust",
+ "libhttp_rust",
+ "libimagedecoderclient_rust",
  "libipc_rust",
  "libjs_abi",
  "libmedia_rust",
@@ -2489,9 +2622,13 @@ dependencies = [
  "libregex_rust",
  "libtextcodec_rust",
  "liburl_rust",
+ "libweb_css_parser",
+ "libweb_css_syntax",
  "libweb_html_tokenizer",
+ "libweb_test_allocations",
  "libwebcommon_rust",
  "libxml_rust",
+ "num-traits",
  "rayon",
  "rustc-demangle",
  "serde_json",
@@ -2508,13 +2645,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "libweb_test_allocations"
+version = "0.1.0"
+
+[[package]]
+name = "libweb_webaudio"
+version = "0.1.0"
+dependencies = [
+ "ak",
+ "libaudio_rust",
+ "libcore_rust",
+ "libipc_rust",
+ "libweb_test_allocations",
+]
+
+[[package]]
 name = "libwebcommon_rust"
 version = "0.1.0"
 dependencies = [
  "ak",
  "ladybird_allocator",
  "ladybird_build_support",
- "libfetch_rust",
  "libhttp_rust",
  "libipc_rust",
  "liburl_rust",
@@ -2522,9 +2673,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "libwebrtcclient_rust"
+version = "0.1.0"
+dependencies = [
+ "ladybird_build_support",
+ "libipc_rust",
+]
+
+[[package]]
 name = "libwebsocket_rust"
 version = "0.1.0"
 dependencies = [
+ "ladybird_test_links",
  "libcrypto_rust",
  "libhttp_rust",
 ]
@@ -2534,17 +2694,22 @@ name = "libwebview_rust"
 version = "0.1.0"
 dependencies = [
  "ak",
- "base64 0.22.1",
+ "crc32fast",
  "getrandom 0.4.2",
  "ladybird_allocator",
  "ladybird_build_support",
+ "ladybird_test_links",
  "libcompress_rust",
  "libcrypto_rust",
  "libhttp_rust",
+ "libunicode_rust",
  "liburl_rust",
  "libwebcommon_rust",
+ "regex",
  "rustc-demangle",
+ "rustix",
  "serde_json",
+ "windows 0.62.2",
 ]
 
 [[package]]
@@ -3342,6 +3507,7 @@ dependencies = [
  "getrandom 0.4.2",
  "ladybird_allocator",
  "ladybird_build_support",
+ "ladybird_test_links",
  "libc",
  "libcore_rust",
  "libcrypto_rust",
@@ -3545,6 +3711,22 @@ name = "scopeguard"
 version = "1.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
+
+[[package]]
+name = "screencaptureserver_service"
+version = "0.1.0"
+dependencies = [
+ "ak",
+ "ladybird_allocator",
+ "ladybird_build_support",
+ "ladybird_objc",
+ "ladybird_test_links",
+ "libcore_rust",
+ "libipc_rust",
+ "libmedia_rust",
+ "rustc-demangle",
+ "windows 0.62.2",
+]
 
 [[package]]
 name = "sdp"
@@ -3781,12 +3963,6 @@ name = "stable_deref_trait"
 version = "1.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596"
-
-[[package]]
-name = "strsim"
-version = "0.11.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f"
 
 [[package]]
 name = "stun"
@@ -4135,8 +4311,8 @@ checksum = "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
 name = "ua_stylesheet_compiler"
 version = "0.1.0"
 dependencies = [
- "ak",
- "libweb_rust",
+ "libweb_css_parser",
+ "libweb_css_syntax",
 ]
 
 [[package]]
@@ -4594,6 +4770,15 @@ dependencies = [
  "log",
  "rustc-demangle",
  "tokio",
+]
+
+[[package]]
+name = "wide"
+version = "1.8.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bbd369bff78f02972ae98b7c4f78e737b626266f55d779fb1e40e91babb72a09"
+dependencies = [
+ "bytemuck",
 ]
 
 [[package]]
@@ -5198,3 +5383,18 @@ name = "zmij"
 version = "1.0.21"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b8848ee67ecc8aedbaf3e4122217aff892639231befc6a1b58d29fff4c2cabaa"
+
+[[package]]
+name = "zune-core"
+version = "0.5.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7a0c9618cb48dd637f299644aee840956c4e0a4c758e53740bed4f0a780c595a"
+
+[[package]]
+name = "zune-jpeg"
+version = "0.5.19"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e39092388c778273591853da532df6a144145767ed5e4f7ab7c909e1bd59ca15"
+dependencies = [
+ "zune-core",
+]

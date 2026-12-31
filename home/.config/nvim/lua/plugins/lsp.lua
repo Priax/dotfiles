@@ -85,8 +85,12 @@ return {
     },
     {
         "mason-org/mason.nvim",
+        cmd = { "MasonInstall", "MasonUninstall", "MasonUninstallAll", "MasonUpdate", "MasonLog" },
         opts = function(_, opts)
-            vim.list_extend(opts.ensure_installed, { "biome", "prettier", "clang-format" })
+            vim.list_extend(opts.ensure_installed, { "biome", "prettier" })
+            if not vim.uv.fs_stat "/etc/NIXOS" then
+                table.insert(opts.ensure_installed, "clang-format")
+            end
             opts.ensure_installed = LazyVim.dedup(opts.ensure_installed)
         end,
     },

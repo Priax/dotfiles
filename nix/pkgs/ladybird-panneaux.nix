@@ -97,7 +97,10 @@ let
       pipewire
       wayland
     ];
-    cmakeFlags = prev.cmakeFlags ++ [ (lib.cmakeFeature "LLVM_LIBC_INCLUDE_DIR" "${mathsLlvm}") ];
+    cmakeFlags = prev.cmakeFlags ++ [
+      (lib.cmakeFeature "LLVM_LIBC_INCLUDE_DIR" "${mathsLlvm}")
+      (lib.cmakeBool "LADYBIRD_CARGO_REPLAY" false)
+    ];
     ninjaFlags = [ "ladybird" ];
 
     postBuild = ''

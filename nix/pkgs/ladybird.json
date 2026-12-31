@@ -1,15 +1,15 @@
 {
-  "version": "2026.52.1",
-  "url": "https://rpm.ladybird.org/packages/ladybird-2026.52.1-1.fc44.x86_64.rpm",
-  "hash": "sha256-7y5gEeU7t2gmvBqIyquAS0FVSznt3IOCzrbW32nct5g=",
-  "sources": "sha256-T5fdpjQXpmR4B+bJFiBCTKpzNE4j+VoYdsfZW29YQWg=",
+  "version": "2026.53.0",
+  "url": "https://rpm.ladybird.org/packages/ladybird-2026.53.0-1.fc44.x86_64.rpm",
+  "hash": "sha256-jvebBaxBvsR2p2jBaalvGjK6o4jPSfa1zf4oGx0Xtrs=",
+  "sources": "sha256-zkrq+9oGU1UbroD/LcTfZSqcFqqBqzOV+G2oq2paMXo=",
   "llvm": {
     "commit": "e54169423e7ee5d8b41c2f1b6f7a59000c901ee0",
     "hash": "sha512-Srfx8sSaZhFIs4QUwW02AEZ/Q6KVqwODNYCY6yQ03Qwh6iAtolvNRm07jxs5dSfdd5P0pwJfeTiEkv7ikZR77Q=="
   },
   "panneaux": {
-    "base": "20fa4e74ebbca7b0db7c9ecd9ccc37f28756c649",
-    "commit": "fa7eb06ccb2ea08805311c6fd09133cb60099981",
-    "hash": "sha256-wF5svlf3XSZrWxlPkeTMZuc2hHVZUk5ZCab4vw5jM5M="
+    "base": "8c03b3a8aaf0f50875439bf60deeab391c02b66d",
+    "commit": "5cec01f76122104e99b8852110c06014bcddbdfe",
+    "hash": "sha256-zqZocTZbgSKOjHgu36iBfBEMRpbvWK5TT3cNdt5cTaw="
   }
 }
