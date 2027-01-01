@@ -1,8 +1,8 @@
 {
-  "version": "2026.53.0",
-  "url": "https://rpm.ladybird.org/packages/ladybird-2026.53.0-1.fc44.x86_64.rpm",
-  "hash": "sha256-jvebBaxBvsR2p2jBaalvGjK6o4jPSfa1zf4oGx0Xtrs=",
-  "sources": "sha256-zkrq+9oGU1UbroD/LcTfZSqcFqqBqzOV+G2oq2paMXo=",
+  "version": "2026.53.1",
+  "url": "https://rpm.ladybird.org/packages/ladybird-2026.53.1-1.fc44.x86_64.rpm",
+  "hash": "sha256-8MzKMnUmbTL/jf03lECtMT/Sw9O1Gg+bFRZSXgrpCCw=",
+  "sources": "sha256-XfFICKdF1vgntCKJ/Zxfr/HytC3tiSD3gjugGntFZjY=",
   "llvm": {
     "commit": "e54169423e7ee5d8b41c2f1b6f7a59000c901ee0",
     "hash": "sha512-Srfx8sSaZhFIs4QUwW02AEZ/Q6KVqwODNYCY6yQ03Qwh6iAtolvNRm07jxs5dSfdd5P0pwJfeTiEkv7ikZR77Q=="

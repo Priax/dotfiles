@@ -402,6 +402,12 @@ hl.window_rule({
 })
 
 hl.window_rule({
+	name = "ladybird-video",
+	match = { class = "^org\\.ladybird\\.Ladybird$" },
+	idle_inhibit = "fullscreen",
+})
+
+hl.window_rule({
 	name = "ladybird-cartes",
 	match = { class = "^org\\.ladybird\\.Ladybird$", modal = true },
 	decorate = false,
