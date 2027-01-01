@@ -130,7 +130,7 @@ upgrade_ladybird() {
 
     local nix=$1
     local pkgs="$REPO_DIR/nix/pkgs"
-    local old error=""
+    local old out error=""
     old="$(mktemp -d)"
     cp "$REPO_DIR/flake.lock" "$pkgs"/ladybird{.json,-cargo.lock} "$old"
 
@@ -140,8 +140,11 @@ upgrade_ladybird() {
     elif cmp -s "$old/ladybird.json" "$pkgs/ladybird.json"; then
         info "  à jour"
     elif ! "$nix" flake update --flake "$REPO_DIR" nixpkgs-ladybird ||
-        ! "$nix" build --no-link "$REPO_DIR#ladybird-panneaux"; then
+        ! out="$("$nix" build --no-link --print-out-paths "$REPO_DIR#ladybird-panneaux")"; then
         error="la nouvelle version de Ladybird ne se construit pas avec les panneaux, l'ancienne est gardée"
+    elif ! "$nix" run "$REPO_DIR#ladybird-essais" -- "$out/bin/ladybird" &&
+        ! ask "  Des essais échouent (ci-dessus). Installer quand même cette version ?"; then
+        error="la nouvelle version de Ladybird ne passe pas les essais, l'ancienne est gardée"
     fi
 
     if [[ -n $error ]]; then

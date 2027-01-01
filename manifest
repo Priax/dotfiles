@@ -1,7 +1,6 @@
 # « # linux » ou « # macos » en fin de ligne: entrée ignorée sur l'autre OS.
 
-~/.config/mimeapps.list    # linux
-~/.config/fcitx5/profile   # linux
+~/.config/mimeapps.list  # linux
 
 firefox:chrome/  # macos
 firefox:user.js  # macos
