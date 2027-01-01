@@ -74,7 +74,11 @@
               backupFileExtension = "bak";
               extraSpecialArgs = {
                 dotfiles = "/home/priax/delivery/dotfiles";
-                inherit (self.packages.${system}) ladybird-panneaux;
+                navigateur =
+                  if (nixpkgs.lib.importJSON ./nix/pkgs/ladybird.json).panneaux.suspendus or false then
+                    self.packages.${system}.ladybird
+                  else
+                    self.packages.${system}.ladybird-panneaux;
               };
               users.priax.imports = [
                 ./home.nix

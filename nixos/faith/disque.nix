@@ -47,7 +47,24 @@ in
     };
     kernelModules = [ "kvm-intel" ];
   };
-  services.btrfs.autoScrub.enable = true;
+  services = {
+    btrfs.autoScrub.enable = true;
+    snapper = {
+      persistentTimer = true;
+      configs.home = {
+        SUBVOLUME = "/home";
+        ALLOW_USERS = [ "priax" ];
+        TIMELINE_CREATE = true;
+        TIMELINE_CLEANUP = true;
+        TIMELINE_LIMIT_HOURLY = 24;
+        TIMELINE_LIMIT_DAILY = 7;
+        TIMELINE_LIMIT_MONTHLY = 0;
+        TIMELINE_LIMIT_YEARLY = 0;
+      };
+    };
+  };
+  # snapper ne crée pas ce sous-volume lui-même
+  systemd.tmpfiles.rules = [ "v /home/.snapshots 0755 root root -" ];
   fileSystems = {
     "/" = sousVolume "root";
     "/home" = sousVolume "home";

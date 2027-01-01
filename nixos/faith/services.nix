@@ -1,18 +1,15 @@
 { lib, pkgs, ... }:
 
 {
-  virtualisation = {
-    docker.rootless = {
-      enable = true;
-      setSocketVariable = true;
-      daemon.settings = {
-        dns = [
-          "8.8.8.8"
-          "8.8.4.4"
-        ];
-      };
+  virtualisation.docker.rootless = {
+    enable = true;
+    setSocketVariable = true;
+    daemon.settings = {
+      dns = [
+        "8.8.8.8"
+        "8.8.4.4"
+      ];
     };
-    virtualbox.host.enable = true;
   };
   services = {
     postgresql = {
@@ -50,7 +47,6 @@
   users.users.priax.extraGroups = [
     "audio"
     "wireshark"
-    "vboxusers"
   ];
   nixpkgs.config.allowUnfreePredicate =
     pkg:

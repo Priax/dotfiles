@@ -71,7 +71,6 @@
     gperf
     heaptrack
     indent
-    iptstate
     libcaca
     libtool
     llvm
@@ -83,11 +82,9 @@
     nmap
     nvd
     opensc
-    paps
     patchelf
     perf
     picocom
-    pinfo
     qemu
     rubberband
     (runCommand "smatch-seul" { } ''
@@ -97,7 +94,6 @@
     strace
     tcpdump
     texinfo
-    timidity
     traceroute
     tree
     uv
@@ -110,7 +106,9 @@
     rustup
     cargo-audit
     cargo-binutils
-    cargo-clean-recursive
+    (runCommand "cargo-clean-recursive-seul" { } ''
+      install -D ${cargo-clean-recursive}/bin/.cargo-clean-recursive-wrapped $out/bin/cargo-clean-recursive
+    '')
     cargo-edit
     cargo-flamegraph
     cargo-generate
@@ -136,7 +134,6 @@
       ps: with ps; [
         collection-bibtexextra
         collection-formatsextra
-        collection-games
         collection-humanities
         collection-langchinese
         collection-latexextra

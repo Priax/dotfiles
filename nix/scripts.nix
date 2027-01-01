@@ -45,8 +45,12 @@ in
     };
     timers.rappel-sauvegarde = {
       Unit.Description = "Rappelle de faire une sauvegarde";
-      Timer.OnCalendar = "18:00";
-      Install.WantedBy = [ "timers.target" ];
+      Timer = {
+        OnCalendar = "18:00";
+        Persistent = true;
+      };
+      # avant la session graphique mako ne peut pas afficher le rappel
+      Install.WantedBy = [ "graphical-session.target" ];
     };
   };
 }

@@ -14,11 +14,11 @@ in
     sessionVariables = {
       GOPATH = "$HOME/go";
       GOTOOLCHAIN = "auto";
-      BUN_INSTALL = "$HOME/.bun";
       EDITOR = "nvim";
       NPM_CONFIG_PREFIX = "$HOME/.local";
     }
     // lib.optionalAttrs isDarwin {
+      BUN_INSTALL = "$HOME/.bun";
       HOMEBREW_PREFIX = "/opt/homebrew";
       HOMEBREW_CELLAR = "/opt/homebrew/Cellar";
       HOMEBREW_REPOSITORY = "/opt/homebrew";
@@ -27,12 +27,12 @@ in
     sessionPath = [
       "$HOME/.local/bin"
       "$HOME/bin"
-      "$HOME/.bun/bin"
-      "$HOME/.ghcup/bin"
-      "$HOME/.deno/bin"
       "$HOME/.cargo/bin"
     ]
     ++ lib.optionals isDarwin [
+      "$HOME/.bun/bin"
+      "$HOME/.ghcup/bin"
+      "$HOME/.deno/bin"
       "/opt/homebrew/bin"
       "/opt/homebrew/sbin"
     ];

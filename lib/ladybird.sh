@@ -41,6 +41,55 @@ ladybird_update_version() {
     [[ $wanted == "$pinned" ]] || warn "  ta branche part de $wanted, la version officielle est $pinned"
 }
 
+ladybird_progress() {
+    local tty=""
+    [[ ! -t 2 ]] || tty=1
+
+    awk -v tty="$tty" '
+        function clear() { if (tty) printf "\r\033[K" }
+        function status(text) {
+            if (tty) printf "\r\033[K\033[?7l  %s\033[?7h", text
+            fflush()
+        }
+        function keep(text) {
+            if (++kept > 40) return
+            clear()
+            print "  " (kept == 40 ? "… (suite dans le journal)" : text)
+            fflush()
+        }
+        function start_error() {
+            if (failing) return
+            failing = 1
+            kept = 0
+            if (step != "") keep(tty ? "\033[0;31m" step "\033[0m" : step)
+        }
+
+        { builder = sub(/^[A-Za-z0-9][A-Za-z0-9._+-]*> /, "") }
+
+        /Skipping impure flag|^ninja: build stopped/ { next }
+        !builder && /^ +(>|Reason: |Output paths:|Last [0-9]+ log lines:|nix log |\/nix\/store\/)|For full logs, run/ { next }
+
+        builder && /^\[[0-9]+\/[0-9]+\] / { failing = 0; step = $0; status(step); next }
+        builder && sub(/^Running phase: /, "") { failing = 0; step = $0; status(step); next }
+        builder && /^(patching file|Hunk .* succeeded|-- )/ { failing = 0; next }
+
+        builder && /^FAILED: / { start_error(); skip_command = 1; next }
+        skip_command { skip_command = 0; next }
+        !builder && /^error:/ { failing = 1; kept = 0; keep($0); next }
+        /FAILED|CMake Error|[Ee]rror: |undefined reference/ { start_error() }
+        failing { keep($0); next }
+
+        !builder { status($0) }
+        END { clear() }
+    ' >&2
+}
+
+ladybird_nix_build() {
+    local nix=$1 log=$2
+    shift 2
+    { "$nix" build -L "$@" "$REPO_DIR#ladybird-panneaux" 2>&1 >&3 | tee "$log" | ladybird_progress; } 3>&1
+}
+
 ladybird_build() {
     local nix=$1 base=$2 commit=$3 out=$4
     local file hash log
@@ -54,9 +103,7 @@ ladybird_build() {
     ladybird_pin "$base" "$commit" "$hash" || return 1
 
     info "Compilation (de 15 à 40 minutes, journal: $log)..."
-    if ! "$nix" build --cores "$(($(nproc) > 2 ? $(nproc) - 2 : 1))" -L -o "$out/paquet" \
-        "$REPO_DIR#ladybird-panneaux" 2>"$log"; then
-        grep -E 'error:|FAILED|hunk.* FAILED' "$log" | head -20 >&2
+    if ! ladybird_nix_build "$nix" "$log" --cores "$(($(nproc) > 2 ? $(nproc) - 2 : 1))" -o "$out/paquet"; then
         ! grep -q 'saving rejects' "$log" || warn "  conflit avec la version officielle: voir $LADYBIRD_SRC/tempo.txt"
         return 1
     fi

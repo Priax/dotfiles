@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ options, pkgs, ... }:
 
 {
   xdg.terminal-exec = {
@@ -11,6 +11,7 @@
     locate = {
       enable = true;
       package = pkgs.plocate;
+      prunePaths = options.services.locate.prunePaths.default ++ [ "/home/.snapshots" ];
     };
   };
 

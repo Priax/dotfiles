@@ -60,8 +60,7 @@ in
     udisks2.enable = true;
     upower = {
       enable = true;
-      criticalPowerAction = "Suspend";
-      allowRiskyCriticalPowerAction = true;
+      criticalPowerAction = "PowerOff";
       percentageAction = 3;
     };
     udev.extraRules = ''

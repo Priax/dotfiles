@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # sauvegarde: copie chiffrée (restic) de ~ sur un disque externe
 #   sauvegarde init <disque>    crée la sauvegarde, ex: sauvegarde init /run/media/priax/DISQUE
-#   sauvegarde                  sauvegarde ~ (sauf EXCLUSIONS), les bases, les volumes Docker et les Wi-Fi
+#   sauvegarde                  sauvegarde ~ (sauf EXCLUSIONS), les bases, les volumes Docker et les Wi-Fi,
+#                               retire les anciennes (sauf CONSERVER) et vérifie le dépôt
 #   sauvegarde restic <args…>   lance restic dessus: snapshots, check, restore latest --target ~
 
 set -euo pipefail
@@ -12,6 +13,7 @@ DEPOT=sauvegarde-restic
 BASES=sauvegarde-bases
 ECHECS=()
 CONTENEURS=()
+CONSERVER=(--keep-within 3m --keep-monthly 12 --keep-yearly 3)
 
 # Les jeux restent: plusieurs gardent leurs parties dans steamapps/common
 EXCLUSIONS=(
@@ -45,6 +47,16 @@ trouver_depot() {
         fi
     done
     die "aucun disque avec un dossier $DEPOT dans $MEDIA (disque branché et monté ?)"
+}
+
+demander_phrase() {
+    read -rsp "Mot de passe de la sauvegarde: " PHRASE
+    echo
+    lancer_restic cat config >/dev/null || die "restic n'a pas pu ouvrir la sauvegarde"
+}
+
+lancer_restic() {
+    RESTIC_PASSWORD="$PHRASE" restic -r "$DISQUE" "$@"
 }
 
 ecrire() {
@@ -113,10 +125,11 @@ nettoyer() {
 }
 
 sauvegarder() {
-    local depot e
+    local e
     local options=()
-    depot="$(trouver_depot)"
+    DISQUE="$(trouver_depot)"
     [[ ! -e $BASES ]] || die "$HOME/$BASES existe déjà (restauré ?): importez ces bases ou supprimez le dossier"
+    demander_phrase
 
     mkdir "$BASES"
     trap nettoyer EXIT
@@ -131,8 +144,12 @@ sauvegarder() {
     done
 
     # « . »: « restore --target ~ » remet tout en place, même avec un autre utilisateur
-    restic -r "$depot" backup --exclude-caches "${options[@]}" . ||
+    if lancer_restic backup --exclude-caches "${options[@]}" .; then
+        lancer_restic forget --prune "${CONSERVER[@]}" || ECHECS+=("suppression des anciennes sauvegardes")
+        lancer_restic check --read-data-subset=5% || ECHECS+=("vérification de la sauvegarde")
+    else
         ECHECS+=("restic (voir ci-dessus)")
+    fi
 
     if ((${#ECHECS[@]})); then
         printf 'ÉCHEC: %s\n' "${ECHECS[@]}" >&2

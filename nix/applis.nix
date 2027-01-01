@@ -1,4 +1,4 @@
-{ pkgs, ladybird-panneaux, ... }:
+{ pkgs, navigateur, ... }:
 
 {
   home.packages = with pkgs; [
@@ -11,11 +11,11 @@
     hunspellDicts.en_US
     kdePackages.kdenlive
     krita
-    ladybird-panneaux
     libreoffice-qt
     localsend
     mediawriter
     (mpv.override { scripts = [ mpvScripts.mpris ]; })
+    navigateur
     olympus
     osu-lazer-bin
     pdfpc

@@ -125,33 +125,60 @@ clean_go_toolchains() {
     done
 }
 
+set_ladybird_panels() {
+    local pin=$1 filter=$2 new
+    new="$(jq "$filter" "$pin")" && printf '%s\n' "$new" >"$pin"
+}
+
+install_official_ladybird() {
+    local nix=$1 old=$2 pin=$3
+    [[ $(jq -r .version "$pin") != "$(jq -r .version "$old")" ]] || return 1
+    ask "  Installer la version officielle en attendant, sans les panneaux ?" || return 1
+
+    "$nix" build --no-link "$REPO_DIR#ladybird" &&
+        set_ladybird_panels "$pin" '.panneaux.suspendus = true'
+}
+
 upgrade_ladybird() {
     [[ $OS == linux ]] || return 0
 
     local nix=$1
     local pkgs="$REPO_DIR/nix/pkgs"
-    local old out error=""
+    local old out log error="" broken=""
     old="$(mktemp -d)"
+    log="$(mktemp --suffix=.log)"
     cp "$REPO_DIR/flake.lock" "$pkgs"/ladybird{.json,-cargo.lock} "$old"
 
     info "Ladybird..."
     if ! python3 -I "$REPO_DIR/lib/update-ladybird.py" "$pkgs"; then
-        error="échec de la recherche d'une version de Ladybird"
+        error="la recherche d'une version de Ladybird a échoué"
     elif cmp -s "$old/ladybird.json" "$pkgs/ladybird.json"; then
         info "  à jour"
-    elif ! "$nix" flake update --flake "$REPO_DIR" nixpkgs-ladybird ||
-        ! out="$("$nix" build --no-link --print-out-paths "$REPO_DIR#ladybird-panneaux")"; then
-        error="la nouvelle version de Ladybird ne se construit pas avec les panneaux, l'ancienne est gardée"
+    elif ! "$nix" flake update --flake "$REPO_DIR" nixpkgs-ladybird; then
+        error="nixpkgs-ladybird ne se met pas à jour"
+    elif ! out="$(ladybird_nix_build "$nix" "$log" --no-link --print-out-paths)"; then
+        broken="la nouvelle version de Ladybird ne se construit pas avec les panneaux"
+        warn "  journal complet: $log"
     elif ! "$nix" run "$REPO_DIR#ladybird-essais" -- "$out/bin/ladybird" &&
         ! ask "  Des essais échouent (ci-dessus). Installer quand même cette version ?"; then
-        error="la nouvelle version de Ladybird ne passe pas les essais, l'ancienne est gardée"
+        broken="la nouvelle version de Ladybird ne passe pas les essais"
+    else
+        set_ladybird_panels "$pkgs/ladybird.json" 'del(.panneaux.suspendus)'
+    fi
+
+    if [[ -n $broken ]]; then
+        warn "  $broken"
+        install_official_ladybird "$nix" "$old/ladybird.json" "$pkgs/ladybird.json" || error="$broken"
     fi
 
     if [[ -n $error ]]; then
         cp "$old/flake.lock" "$REPO_DIR/"
         cp "$old"/ladybird* "$pkgs/"
-        fail "  $error"
+        fail "  $error, l'ancienne est gardée"
+    elif [[ $(jq .panneaux.suspendus "$pkgs/ladybird.json") == true ]]; then
+        fail "  Ladybird est installé sans les panneaux: rebaser $LADYBIRD_BRANCH, puis « dot ladybird »"
     fi
+    [[ $broken == *"ne se construit pas"* ]] || rm -f "$log"
     rm -rf "$old"
 }
 
