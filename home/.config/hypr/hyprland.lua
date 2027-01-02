@@ -416,6 +416,12 @@ hl.window_rule({
 })
 
 hl.window_rule({
+	name = "jeux-steam",
+	match = { class = "^steam_app_[0-9]+$" },
+	fullscreen = true,
+})
+
+hl.window_rule({
 	name = "fl-studio",
 	match = { class = "^fl64\\.exe$", title = "^(.* - )?FL Studio( [0-9]+)?$" },
 	tile = true,

@@ -125,6 +125,22 @@ clean_go_toolchains() {
     done
 }
 
+keep_old_pins() {
+    OLD_PINS="$(mktemp -d)"
+    cp "$REPO_DIR/flake.lock" "$REPO_DIR"/nix/pkgs/ladybird{.json,-cargo.lock} "$OLD_PINS"
+    trap 'restore_old_pins; forget_old_pins' EXIT
+}
+
+restore_old_pins() {
+    cp "$OLD_PINS/flake.lock" "$REPO_DIR/"
+    cp "$OLD_PINS"/ladybird* "$REPO_DIR/nix/pkgs/"
+}
+
+forget_old_pins() {
+    trap - EXIT
+    rm -rf "$OLD_PINS"
+}
+
 set_ladybird_panels() {
     local pin=$1 filter=$2 new
     new="$(jq "$filter" "$pin")" && printf '%s\n' "$new" >"$pin"
@@ -144,15 +160,14 @@ upgrade_ladybird() {
 
     local nix=$1
     local pkgs="$REPO_DIR/nix/pkgs"
-    local old out log error="" broken=""
-    old="$(mktemp -d)"
+    local out log error="" broken=""
     log="$(mktemp --suffix=.log)"
-    cp "$REPO_DIR/flake.lock" "$pkgs"/ladybird{.json,-cargo.lock} "$old"
+    keep_old_pins
 
     info "Ladybird..."
     if ! python3 -I "$REPO_DIR/lib/update-ladybird.py" "$pkgs"; then
         error="la recherche d'une version de Ladybird a échoué"
-    elif cmp -s "$old/ladybird.json" "$pkgs/ladybird.json"; then
+    elif cmp -s "$OLD_PINS/ladybird.json" "$pkgs/ladybird.json"; then
         info "  à jour"
     elif ! "$nix" flake update --flake "$REPO_DIR" nixpkgs-ladybird; then
         error="nixpkgs-ladybird ne se met pas à jour"
@@ -168,18 +183,17 @@ upgrade_ladybird() {
 
     if [[ -n $broken ]]; then
         warn "  $broken"
-        install_official_ladybird "$nix" "$old/ladybird.json" "$pkgs/ladybird.json" || error="$broken"
+        install_official_ladybird "$nix" "$OLD_PINS/ladybird.json" "$pkgs/ladybird.json" || error="$broken"
     fi
 
     if [[ -n $error ]]; then
-        cp "$old/flake.lock" "$REPO_DIR/"
-        cp "$old"/ladybird* "$pkgs/"
+        restore_old_pins
         fail "  $error, l'ancienne est gardée"
     elif [[ $(jq .panneaux.suspendus "$pkgs/ladybird.json") == true ]]; then
         fail "  Ladybird est installé sans les panneaux: rebaser $LADYBIRD_BRANCH, puis « dot ladybird »"
     fi
     [[ $broken == *"ne se construit pas"* ]] || rm -f "$log"
-    rm -rf "$old"
+    forget_old_pins
 }
 
 flake_inputs() {
@@ -240,11 +254,12 @@ upgrade_nix() {
     local -x NIX_CONFIG="extra-experimental-features = nix-command flakes"
 
     info "Nix (flake.lock)..."
-    local old inputs
-    old="$(<"$REPO_DIR/flake.lock")"
+    local inputs
     mapfile -t inputs < <(flake_inputs | grep -vx nixpkgs-ladybird)
 
+    keep_old_pins
     "$nix" flake update --flake "$REPO_DIR" "${inputs[@]}" || {
+        forget_old_pins
         fail "  échec de nix flake update"
         return 0
     }
@@ -252,13 +267,15 @@ upgrade_nix() {
     if [[ $OS == linux ]]; then
         local status=0
         build_system "$nix" || status=$?
-        ((status == 0)) || printf '%s\n' "$old" >"$REPO_DIR/flake.lock"
+        ((status == 0)) || restore_old_pins
         case $status in
         0) ;;
         2) info "  mise à jour reportée, les anciennes versions sont gardées" ;;
         *) fail "  le système ne se construit pas avec les nouvelles versions, les anciennes sont gardées" ;;
         esac
     fi
+
+    forget_old_pins
 
     upgrade_ladybird "$nix"
 
